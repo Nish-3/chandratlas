@@ -1,0 +1,128 @@
+# chandratlas
+
+Mapping where sunlight never reaches the Moon's south pole, and where it is flat
+enough to land — from NASA laser altimetry, with Chandrayaan-2 comparison to follow.
+
+> **Status: Stage 1 of 6.** The terrain and illumination engine works and is
+> validated against published science. The 3D explorer and the NASA/ISRO
+> comparison are not built yet. See [docs/PLAN.md](docs/PLAN.md).
+
+![South pole elevation and slope](docs/figures/south_pole_slope.png)
+
+## The result so far
+
+Permanently shadowed regions computed from scratch, compared against the
+literature for the same area — everything poleward of 80°S:
+
+| Source | Resolution | PSR area | Share of region |
+|---|---|---|---|
+| Mazarico et al. 2011 | 240 m | 16,055 km² | 5.8 % |
+| **chandratlas** | **640 m** | **19,535 km²** | **6.78 %** |
+| O'Brien & Byrne 2022 | 30 m | 20,900 km² | 7.26 % |
+| Barker et al. 2023 | — | 20,800 km² | — |
+
+Within 6.6 % of the two modern high-resolution studies, from a coarser grid.
+
+Terrain, over the same area:
+
+- Median slope **8.0°** at an 80 m baseline; 95th percentile 21.7°; maximum 66.5°
+- **29.8 %** of ground is gentler than 5°, **61.4 %** gentler than 10°
+
+## Getting the right answer was the hard part
+
+The first illumination run returned 71,000 km² of permanent shadow — roughly
+five times the published figure. Three errors, found by checking against known
+values rather than by the map looking plausible:
+
+**1. A flat Moon.** The horizon search treated the surface as a plane. Over
+300 km, lunar curvature drops the surface by 25.9 km, so distant mountains were
+counted as blocking a Sun they sit far below. Adding a `d²/2R` term and bounding
+the search at the distance where a blocker would need to be 8 km tall cut the
+answer to 46,889 km² — and made it faster.
+
+**2. Polar solar elevation applied everywhere.** The Sun stays within 1.54° of
+the lunar equator, so at the pole it never climbs higher than that. But at 80°S
+it reaches 11.5°. Using the polar value across the whole grid declared vast
+areas shadowed that are sunlit for part of every year. Fixing this overshot, to
+4,038 km².
+
+**3. Sunlight from directions the Sun never occupies.** The model asked whether
+the Sun could clear the horizon in *any* compass direction. It cannot appear in
+any direction: from a point at colatitude `c`, the Sun is confined to a wedge of
+half-angle `arcsin(1.54 / c)` around the poleward direction — about 18° wide at
+80°S. Walking the sub-solar point through its real path, and checking the
+horizon *in the direction the Sun is actually in*, gave 19,535 km².
+
+A resolution hypothesis was tested and rejected along the way: doubling
+resolution from 640 m to 320 m moved the answer by 5 %, not the 3× needed. That
+matches Barker et al., who find PSRs under 1 km² hold only 15 % ± 5 % of total
+PSR area.
+
+## What is checked
+
+82 tests, each against an answer derivable by hand rather than against the code's
+own output:
+
+- A plane tilted 1°, 5°, 15°, 30°, 45° reads back to within 0.01°
+- A 1 km wall at a known distance subtends `arctan(h/d)` to four decimals
+- Curvature drop matches `d²/2R`; a blocker at 100 km needs 5,566 m
+- Peak solar elevation is 1.54° at the pole, 6.54° at 85°S, 11.54° at 80°S
+- Grid area poleward of 80°S lands within 0.8 % of the spherical cap
+
+```bash
+python -m pytest -q
+```
+
+## Running it
+
+```bash
+python -m venv .venv
+.venv/Scripts/pip install -r requirements.txt     # Linux/macOS: .venv/bin/pip
+
+# Fetch the elevation model (111 MB, NASA PDS, no account needed)
+BASE=https://pds-geosciences.wustl.edu/lro/lro-l-lola-3-rdr-v1/lrolol_1xxx/data/lola_gdr/polar/img
+curl -o data/raw/lola/ldem_80s_80m.lbl $BASE/ldem_80s_80m.lbl
+curl -o data/raw/lola/ldem_80s_80m.img $BASE/ldem_80s_80m.img
+
+python scripts/stage1_slope.py
+python scripts/stage1_illumination.py --downsample 8
+```
+
+## Data
+
+**NASA LOLA** — [PDS Geosciences Node](https://pds-geosciences.wustl.edu/missions/lro/lola.htm).
+`ldem_80s_80m`: 7600 × 7600 at 80 m/pixel, polar stereographic, 80°S to the pole.
+US government work, public domain.
+
+**ISRO Chandrayaan-2** — not yet integrated. Its data is **not** public domain:
+ISSDC permits non-profit scientific use but states users "do not have the right
+to copy, lease or loan the satellite data without the prior permission of
+ISRO/DOS". No ISRO data is redistributed here, and none ever will be without
+written permission. See [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
+
+## Prior work
+
+Lunar landing-site viewers have been built before — several exist on GitHub, some
+as hackathon entries. This project does not claim to be the first. What it adds
+is a reproducible, tested pipeline whose numbers are checked against published
+science, and a planned NASA/ISRO instrument comparison that those viewers do not
+attempt.
+
+The illumination physics follows the approach of Mazarico et al. (2011),
+*Illumination conditions of the lunar polar regions using LOLA topography*,
+Icarus 211. Comparison figures are from that paper, O'Brien & Byrne (2022,
+*Planetary Science Journal*) and Barker et al. (2023, *Planetary Science
+Journal*).
+
+## Limitations
+
+- The Sun is treated as a point, so penumbral softening is ignored
+- The orbit is idealised rather than taken from an ephemeris; SPICE kernels are
+  installed but not yet used
+- 640 m resolution under-resolves small shadowed craters
+- "Permanently shadowed" here means never lit over one idealised year
+
+## Licence
+
+Code: MIT. Figures derived from NASA data are public domain. Nothing here
+redistributes ISRO data.
