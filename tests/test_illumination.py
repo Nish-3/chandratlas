@@ -20,12 +20,12 @@ from chandratlas.illumination import (
     heights_shape_meta,
     horizon_angle,
     horizon_stack,
-    pixel_longitudes,
     illuminated_fraction,
     log_spaced_radii,
     max_solar_elevation_deg,
     permanently_shadowed,
     physical_search_radius_px,
+    pixel_longitudes,
 )
 from chandratlas.terrain import MOON_RADIUS_M, DemMetadata
 

@@ -18,19 +18,19 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import numpy as np  # noqa: E402
+import matplotlib.pyplot as plt
+import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from chandratlas.illumination import (  # noqa: E402
+from chandratlas.illumination import (
     MAX_POLAR_SUN_ELEVATION_DEG,
-    max_solar_elevation_deg,
     heights_shape_meta,
     illuminated_fraction,
+    max_solar_elevation_deg,
     permanently_shadowed,
 )
-from chandratlas.terrain import load_dem  # noqa: E402
+from chandratlas.terrain import load_dem
 
 REPO = Path(__file__).resolve().parents[1]
 DEFAULT_LABEL = REPO / "data" / "raw" / "lola" / "ldem_80s_80m.lbl"

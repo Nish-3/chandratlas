@@ -118,8 +118,8 @@ def horizon_angle(
     highest = np.zeros_like(base)
 
     for radius in log_spaced_radii(max_radius_px, steps=steps):
-        d_row = int(round(unit_row * radius))
-        d_col = int(round(unit_col * radius))
+        d_row = round(unit_row * radius)
+        d_col = round(unit_col * radius)
         if d_row == 0 and d_col == 0:
             continue
 
@@ -181,7 +181,7 @@ def physical_search_radius_px(
     slope = np.tan(np.radians(sun_elevation_deg))
     # d^2 / 2R + d*tan(e) - relief = 0, taking the positive root.
     distance_m = radius_m * (np.sqrt(slope**2 + 2.0 * max_relief_m / radius_m) - slope)
-    return max(2, int(round(distance_m / float(np.mean(meta.map_scale_m_per_px)))))
+    return max(2, round(distance_m / float(np.mean(meta.map_scale_m_per_px))))
 
 
 def illuminated_fraction(

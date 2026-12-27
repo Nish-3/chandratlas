@@ -1,0 +1,15 @@
+[project]
+name = "chandratlas"
+version = "0.1.0"
+description = "Terrain and illumination analysis of the lunar south pole"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 100
+exclude = [".venv", "data"]
+
+[tool.ruff.lint]
+extend-select = ["E402", "I", "UP", "B"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
