@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chandratlas — permanent shadow and landable slope at the lunar south pole</title>
+<meta name="description" content="Permanently shadowed regions poleward of 80°S cover 19,535 km², computed from NASA LOLA laser altimetry on a 640 m grid and checked against four published studies. Stage 1 of 6.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0c1014">
+<meta property="og:type" content="website">
+<meta property="og:title" content="chandratlas — permanent shadow at the lunar south pole">
+<meta property="og:description" content="19,535 km² of permanent shadow poleward of 80°S, from NASA laser altimetry, within 6.6% of the modern high-resolution studies. With the three errors that made the first run wrong by a factor of five.">
+<meta property="og:image" content="https://nish-3.github.io/chandratlas/figures/south_pole_illumination.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20fill='%230c1014'/%3E%3Cpath%20d='M3%209.5h26'%20stroke='%23efa743'%20stroke-width='1.6'/%3E%3Ccircle%20cx='16'%20cy='19.5'%20r='5.5'%20fill='%23e85fd0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/sheet.css">
+<script>document.documentElement.className += " js";</script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="arrow-ext" viewBox="0 0 10 10"><path d="M2.3 7.7 7.7 2.3M3.7 2.3h4v4"/></symbol>
+</svg>
+
+<header class="grid masthead">
+  <div class="span-all">
+    <div class="masthead-row">
+      <h1 class="wordmark">chandratlas</h1>
+      <p class="stage"><a class="url" href="https://github.com/Nish-3/chandratlas">github.com/Nish-3/chandratlas<svg class="ext" aria-hidden="true"><use href="#arrow-ext"/></svg></a></p>
+    </div>
+    <p class="product-label">
+      <span>NASA LRO · LOLA</span> <span>LDEM_80S_80M</span> · <span>7600 × 7600</span> ·
+      <span>80 m/pixel</span> · <span>polar stereographic</span> · <span>80°S to 90°S</span>
+    </p>
+  </div>
+</header>
+
+<hr class="hairline bleed">
+
+<main>
+
+<section class="grid" id="top">
+  <div class="statement">
+    <p class="lede">
+      Permanently shadowed regions poleward of 80°S cover
+      <span class="headnum">19,535&nbsp;km²</span>, or 6.78% of the region.
+    </p>
+    <p class="lede-sub">
+      Computed from NASA laser altimetry on a 640-metre grid, and within 6.6% of the two
+      modern high-resolution studies of the same ground.
+    </p>
+  </div>
+
+  <div class="aside standing">
+    <p>
+      <span class="stage">Stage 1 of 6</span>
+      The terrain and illumination engine is built and validated against published science.
+      The hazard model, the NASA/ISRO instrument comparison and the 3D explorer are not built.
+    </p>
+  </div>
+</section>
+
+<section class="grid" style="padding-top:clamp(2rem,4vw,3rem)">
+  <nav class="contents span-all" aria-label="Contents">
+    <a href="#result"><b>§1</b>Result</a>
+    <a href="#terrain"><b>§2</b>Terrain</a>
+    <a href="#corrections"><b>§3</b>Corrections</a>
+    <a href="#verification"><b>§4</b>Verification</a>
+    <a href="#status"><b>§5</b>Status</a>
+    <a href="#data"><b>§6</b>Data and credit</a>
+  </nav>
+</section>
+
+<hr class="hairline dim bleed">
+
+<section class="grid" id="result">
+  <p class="rail">§1<b>Result</b></p>
+
+  <h2>Shadow that has not moved in a billion years</h2>
+
+  <p>
+    Permanently shadowed regions are crater floors near the pole that sunlight never
+    reaches. They stay cold enough to hold water ice over geological time, which is the
+    reason the lunar south pole is a landing target at all. Their extent has been mapped
+    from LOLA topography several times already. The point of computing it again here was
+    to find out whether an independent implementation lands in the same place.
+  </p>
+
+  <div class="wide">
+    <div class="table-head"><span>Table 1</span><b>Permanently shadowed area poleward of 80°S</b></div>
+    <div class="table-scroll" data-scroll-label="Table 1, permanently shadowed area poleward of 80 degrees south">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Source</th>
+          <th scope="col" class="num">Resolution</th>
+          <th scope="col" class="num">PSR area</th>
+          <th scope="col" class="num">Share of region</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Mazarico et al. 2011</th>
+          <td class="num">240 m</td>
+          <td class="num">16,055 km²</td>
+          <td class="num">5.80%</td>
+        </tr>
+        <tr class="ours">
+          <th scope="row">chandratlas</th>
+          <td class="num">640 m</td>
+          <td class="num psr">19,535 km²</td>
+          <td class="num psr">6.78%</td>
+        </tr>
+        <tr>
+          <th scope="row">O'Brien &amp; Byrne 2022</th>
+          <td class="num">30 m</td>
+          <td class="num">20,900 km²</td>
+          <td class="num">7.26%</td>
+        </tr>
+        <tr>
+          <th scope="row">Barker et al. 2023</th>
+          <td class="num"><span class="dash">—</span></td>
+          <td class="num">20,800 km²</td>
+          <td class="num"><span class="dash">—</span></td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="table-note">
+      Both recent high-resolution studies sit about 6.5% above this figure, on grids
+      between two and twenty times finer. Mazarico et al., the study this implementation
+      follows most closely, sits 18% below it.
+    </p>
+  </div>
+
+  <figure class="wide">
+    <div class="plate-frame" data-scroll-label="Plate 1">
+      <a href="figures/south_pole_illumination.png">
+        <img src="figures/south_pole_illumination.png" width="1436" height="773" loading="lazy" decoding="async"
+             alt="Two panels of the lunar south pole from 80°S to the pole. Left: the fraction of compass directions with a clear Sun, pale yellow across the outer region and falling to near black inside crater floors toward the centre. Right: the same terrain in grey shaded relief with permanently shadowed candidates picked out as magenta patches, clustered near the pole.">
+      </a>
+    </div>
+    <div class="plate-foot">
+    <figcaption>
+      <b>Plate 1</b>
+      Terrain shadowing over the south pole, 80°S to the pole, on the 640 m grid.
+      <span class="scroll-hint">Wider than this screen: drag the plate sideways.</span>
+      <span class="full"><a href="figures/south_pole_illumination.png">Open the full-resolution plate<svg class="ext" aria-hidden="true"><use href="#arrow-ext"/></svg></a></span>
+    </figcaption>
+    <dl class="plate-key">
+      <div class="key-panel"><dt>Left panel</dt><dd>Clear-Sun fraction</dd></div>
+      <div><dt><span class="key-val">1.0</span></dt><dd>the Sun clears the horizon in every compass direction at its yearly peak</dd></div>
+      <div><dt><span class="key-val">0.0</span></dt><dd>in none of them</dd></div>
+      <div class="key-panel"><dt>Right panel</dt><dd>Shadow over terrain</dd></div>
+      <div><dt><span class="swatch" aria-hidden="true"></span><span class="sr">Magenta</span></dt><dd>permanently shadowed candidate</dd></div>
+      <div><dt><span class="key-val grey">grey</span></dt><dd>shaded relief, same frame as the left panel</dd></div>
+    </dl>
+    </div>
+  </figure>
+</section>
+
+<section class="grid" id="terrain">
+  <p class="rail">§2<b>Terrain</b></p>
+
+  <h2>How much of it is flat enough to land on</h2>
+
+  <p>
+    A landing site has to be lit for part of the year and gentle enough to set down on.
+    Slope here is measured over an 80-metre baseline — the native pixel size of the
+    elevation model, and close to the scale a lander actually has to cope with.
+  </p>
+
+  <dl class="spec">
+    <div><dt>Median slope</dt><dd>8.0°</dd></div>
+    <div><dt>95th percentile</dt><dd>21.7°</dd></div>
+    <div><dt>Maximum</dt><dd>66.5°</dd></div>
+    <div><dt>Ground gentler than 5°</dt><dd>29.8%</dd></div>
+    <div><dt>Ground gentler than 10°</dt><dd>61.4%</dd></div>
+  </dl>
+
+  <p class="col-note" style="margin-top:1.1rem">
+    All five figures are over the same area as Table 1, at an 80 m baseline.
+  </p>
+
+  <p style="margin-top:1.6rem">
+    Nearly a third of the region is gentler than five degrees, and almost two thirds are
+    gentler than ten. The steep ground is not spread evenly through it: it collects on
+    crater rims, which read in Plate 2 as bright rings.
+  </p>
+
+  <figure class="wide">
+    <div class="plate-frame" data-scroll-label="Plate 2">
+      <a href="figures/south_pole_slope.png">
+        <img src="figures/south_pole_slope.png" width="1496" height="773" loading="lazy" decoding="async"
+             alt="Two panels of the lunar south pole from 80°S to the pole. Left: elevation above a 1737.4 km sphere, with low basin floors in deep blue and high massifs in yellow. Right: slope over an 80 metre baseline in a black-to-orange scale, where crater rims appear as thousands of bright rings against a dark background.">
+      </a>
+    </div>
+    <div class="plate-foot">
+    <figcaption>
+      <b>Plate 2</b>
+      Elevation and slope over the same frame, at the model's native 80 m rather than the
+      640 m used for illumination.
+      <span class="scroll-hint">Wider than this screen: drag the plate sideways.</span>
+      <span class="full"><a href="figures/south_pole_slope.png">Open the full-resolution plate<svg class="ext" aria-hidden="true"><use href="#arrow-ext"/></svg></a></span>
+    </figcaption>
+    <dl class="plate-key">
+      <div class="key-panel"><dt>Left panel</dt><dd>Elevation</dd></div>
+      <div><dt><span class="key-val">+6 km</span></dt><dd>massif summits</dd></div>
+      <div><dt><span class="key-val">0</span></dt><dd>the 1737.4 km reference sphere</dd></div>
+      <div><dt><span class="key-val">−6 km</span></dt><dd>basin floors</dd></div>
+      <div class="key-panel"><dt>Right panel</dt><dd>Slope</dd></div>
+      <div><dt><span class="key-val">0–30°</span></dt><dd>over an 80 m baseline; crater rims read as bright rings</dd></div>
+    </dl>
+    </div>
+  </figure>
+</section>
+
+<section class="grid" id="corrections">
+  <p class="rail">§3<b>Corrections</b></p>
+
+  <h2>The first answer was wrong by a factor of five</h2>
+
+  <p>
+    The first illumination run returned 71,000 km² of permanent shadow, about five times
+    the published figure, and the map it drew looked entirely plausible. Three separate
+    errors were feeding it. Each was found by checking the code against a value that can
+    be worked out by hand — not by looking at the output and deciding whether it seemed
+    about right.
+  </p>
+
+  <div class="wide">
+    <div class="table-head"><span>Table 2</span><b>Successive answers, same input data</b></div>
+    <div class="ledger">
+      <span class="ledger-bar" aria-hidden="true"></span>
+      <div class="table-scroll" data-scroll-label="Table 2, successive answers from the same input data">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Pass</th>
+            <th scope="col">What changed</th>
+            <th scope="col" class="num">PSR area</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="superseded">
+            <th scope="row">1</th>
+            <td>First run, no corrections</td>
+            <td class="num">71,000 km²</td>
+          </tr>
+          <tr class="superseded">
+            <th scope="row">2</th>
+            <td>Lunar curvature added to the horizon search</td>
+            <td class="num">46,889 km²</td>
+          </tr>
+          <tr class="superseded">
+            <th scope="row">3</th>
+            <td>Solar elevation computed per latitude</td>
+            <td class="num">4,038 km²</td>
+          </tr>
+          <tr class="settled">
+            <th scope="row">4</th>
+            <td>Sun confined to the azimuths it actually occupies</td>
+            <td class="num psr">19,535 km²</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+    <p class="table-note">
+      Published values for the same area run from 16,055 to 20,900 km². Pass 3 was a real
+      correction that happened to overshoot; it is kept here because an answer that was
+      too small was as informative as the one that was too large.
+    </p>
+  </div>
+
+  <h3><span class="fno">1</span>A flat Moon</h3>
+  <p>
+    The horizon search treated the surface as a plane. Over 300 km, lunar curvature drops
+    the surface by 25.9 km, so distant mountains were being counted as blocking a Sun that
+    sits far below them. Adding a <var>d</var><sup>2</sup>/2<var>R</var> term, and bounding
+    the search at the distance where a blocker would have to be 8 km tall to matter, cut
+    the answer to 46,889 km² and made the search faster.
+  </p>
+
+  <h3><span class="fno">2</span>Polar sun elevation used everywhere</h3>
+  <p>
+    The Sun stays within 1.54° of the lunar equator, so at the pole it never climbs higher
+    than 1.54°. At 80°S it reaches 11.5°. Applying the polar value across the whole grid
+    declared vast areas permanently shadowed that are in fact sunlit for part of every
+    year. Correcting it overshot in the other direction, to 4,038 km².
+  </p>
+
+  <h3><span class="fno">3</span>Sunlight from directions the Sun never occupies</h3>
+  <p>
+    The model asked whether the Sun could clear the horizon in <em>any</em> compass
+    direction. It cannot appear in any direction. From a point at colatitude
+    <var>c</var>, the Sun is confined to a wedge of half-angle
+    arcsin(1.54/<var>c</var>) around the poleward direction — about 18° wide at 80°S.
+    Walking the sub-solar point along its real path, and testing the horizon only where
+    the Sun actually is, gave 19,535 km².
+  </p>
+
+  <div class="note">
+    <span class="note-label">Tested and rejected</span>
+    <p>
+      A fourth explanation was put up for the remaining gap: that 640 m is simply too
+      coarse, and that small shadowed craters were being missed. If so, halving the grid
+      spacing should have moved the answer a long way. Going from 640 m to 320 m moved it
+      by 5%, where roughly a threefold change would have been needed. Barker et al. (2023)
+      report the same thing from the other side: shadowed regions smaller than 1 km² hold
+      only 15% ± 5% of the total shadowed area.
+    </p>
+  </div>
+</section>
+
+<section class="grid" id="verification">
+  <p class="rail">§4<b>Verification</b></p>
+
+  <h2>What is checked</h2>
+
+  <p>
+    82 tests. Each compares the code against an answer that can be derived by hand, rather
+    than against output the code produced earlier. A test of the second kind would have
+    passed through all three errors above without complaint.
+  </p>
+
+  <ul class="checks">
+    <li>A plane tilted 1°, 5°, 15°, 30° and 45° reads back to within 0.01°</li>
+    <li>A 1 km wall at a known distance subtends arctan(<var>h</var>/<var>d</var>), to four decimal places</li>
+    <li>Curvature drop matches <var>d</var><sup>2</sup>/2<var>R</var>; a blocker 100 km away needs 5,566 m of height before it is visible at all</li>
+    <li>Peak solar elevation is 1.54° at the pole, 6.54° at 85°S and 11.54° at 80°S</li>
+    <li>Grid area poleward of 80°S lands within 0.8% of the spherical cap it should equal</li>
+  </ul>
+
+  <p class="col-note" style="margin-top:1.3rem">
+    The suite runs with <code>python -m pytest -q</code> against the elevation model
+    fetched from the NASA PDS; no account or key is needed.
+  </p>
+</section>
+
+<section class="grid" id="status">
+  <p class="rail">§5<b>Status</b></p>
+
+  <h2>Stage 1 of 6, and five stages that do not exist</h2>
+
+  <p>
+    What is on this page is the whole of what is built: read the LOLA elevation model,
+    compute slope, compute illumination across a year, extract the permanently shadowed
+    regions, and check the result against the literature.
+  </p>
+
+  <p>
+    The hazard model trained on Diviner rock abundance (Stage 2), the NASA and ISRO
+    instrument comparison (Stage 3) and the 3D explorer (Stage 4) are not built. The
+    comparison is the part of the project that would be new, and it has not been
+    attempted. Nothing here should be read as though it had been.
+  </p>
+
+  <p>
+    Landing-site viewers have been built before, several of them on GitHub and some as
+    hackathon entries. This is not a claim to be first.
+  </p>
+
+  <h3>Known limits of what is built</h3>
+  <ul class="checks">
+    <li>The Sun is treated as a point source, so penumbral softening is ignored</li>
+    <li>The orbit is idealised rather than read from an ephemeris; SPICE kernels are installed but unused</li>
+    <li>At 640 m the grid under-resolves small shadowed craters</li>
+    <li>“Permanently shadowed” here means never lit across one idealised year, not across an orbital epoch</li>
+  </ul>
+</section>
+
+</main>
+
+<hr class="hairline dim bleed">
+
+<footer class="grid credits" id="data">
+  <p class="rail">§6<b>Data and credit</b></p>
+
+  <h2>Where the numbers come from</h2>
+
+  <div class="wide credit-grid">
+    <div>
+      <h3>NASA LOLA</h3>
+      <p>
+        <code>ldem_80s_80m</code>, 7600 × 7600 at 80 m/pixel, polar stereographic, 80°S to
+        the pole. From the
+        <a href="https://pds-geosciences.wustl.edu/missions/lro/lola.htm">PDS Geosciences Node<svg class="ext" aria-hidden="true"><use href="#arrow-ext"/></svg></a>.
+        A work of the US government, in the public domain.
+      </p>
+    </div>
+    <div>
+      <h3>ISRO Chandrayaan-2</h3>
+      <p>
+        Not integrated, and not public domain. ISSDC permits non-profit scientific use but
+        reserves copying, leasing and loan of the satellite data to ISRO and DOS. No ISRO
+        data is redistributed here, and none will be without written permission.
+      </p>
+    </div>
+    <div>
+      <h3>Method and prior work</h3>
+      <p>
+        The illumination physics follows Mazarico et al. (2011),
+        <em class="cite">Illumination conditions of the lunar polar regions using LOLA
+        topography</em>, Icarus 211. Comparison figures are from that paper, from O'Brien
+        and Byrne (2022) and from Barker et al. (2023), both in the
+        <em class="cite">Planetary Science Journal</em>.
+      </p>
+    </div>
+    <div>
+      <h3>Code and figures</h3>
+      <p>
+        Code under the MIT licence. Both plates on this page were produced by the pipeline
+        in the repository from NASA data, and are in the public domain.
+      </p>
+    </div>
+  </div>
+
+  <div class="wide colophon">
+    <span>chandratlas · Stage 1 · December 2026</span>
+    <a class="url" href="https://github.com/Nish-3/chandratlas">github.com/Nish-3/chandratlas<svg class="ext" aria-hidden="true"><use href="#arrow-ext"/></svg></a>
+  </div>
+</footer>
+
+<script src="assets/sheet.js"></script>
+</body>
+</html>
