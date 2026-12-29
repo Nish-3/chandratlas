@@ -1,0 +1,115 @@
+/* chandratlas — docs/relief.html. Chrome is atlas.css; this is the stage,
+   the sliders, and the provenance drawer. */
+
+body.relief { overflow: auto; }
+
+#stage {
+  flex: 1 1 auto;
+  position: relative;
+  min-height: 60vh;
+  background: #090c0f;
+}
+#scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  outline: none;
+}
+#scene.dragging { cursor: grabbing; }
+#scene:focus-visible { box-shadow: inset 0 0 0 2px var(--psr); }
+
+#loading, #no-webgl {
+  position: absolute;
+  inset: auto 0 50% 0;
+  margin: 0;
+  text-align: center;
+  font: var(--label);
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+  color: var(--slate);
+}
+#no-webgl { text-transform: none; letter-spacing: 0; font-size: 0.8125rem; }
+
+.panel .slider { display: block; margin-top: 0.6rem; }
+.panel .slider span {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font: 400 0.75rem/1.3 var(--sans);
+  color: var(--bone-dim);
+}
+.panel .slider b {
+  font-weight: 500;
+  color: var(--bone-lit);
+  font-variant-numeric: tabular-nums;
+}
+.panel .slider input[type="range"] { width: 100%; margin: 0.3rem 0 0; }
+.panel button#real-sun {
+  width: 100%;
+  margin-top: 0.7rem;
+  padding: 0.32rem 0.4rem;
+  font: 400 0.75rem/1.25 var(--sans);
+  color: var(--bone);
+  background: transparent;
+  border: 1px solid var(--rule-lit);
+  cursor: pointer;
+}
+.panel button#real-sun:hover { color: var(--bone-lit); border-color: var(--psr); }
+
+/* --------------------------------------------------------- provenance */
+
+.source {
+  flex: none;
+  border-top: 1px solid var(--rule);
+  background: var(--ink);
+}
+.source > summary {
+  padding: 0.7rem var(--gutter);
+  font: var(--label);
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+  color: var(--bone-dim);
+  cursor: pointer;
+}
+.source > summary:hover { color: var(--bone-lit); }
+.source[open] > summary { border-bottom: 1px solid var(--rule); }
+
+.source-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 22rem;
+  gap: 2.5rem;
+  padding: 1.4rem var(--gutter) 2rem;
+}
+.source-body h2 {
+  margin: 0 0 0.7rem;
+  font: 600 1rem/1.3 var(--sans);
+  color: var(--bone-lit);
+}
+.source-body p {
+  margin: 0 0 0.8rem;
+  max-width: 54ch;
+  font: 400 0.875rem/1.6 var(--text);
+  color: var(--bone);
+}
+.source-body p.warn { color: var(--bone-dim); }
+.source-body figure { margin: 0; }
+.source-body img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--rule-lit);
+  background: #000;
+}
+.source-body figcaption {
+  margin-top: 0.6rem;
+  font: 400 0.75rem/1.5 var(--sans);
+  color: var(--slate);
+}
+.source-body figcaption b { color: var(--bone-dim); font-weight: 500; }
+
+@media (max-width: 900px) {
+  .source-body { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+  #stage { min-height: 70vh; }
+}

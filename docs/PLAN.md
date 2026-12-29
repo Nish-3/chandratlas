@@ -131,7 +131,28 @@ Same terrain, both agencies' instruments, side by side.
 - Chandrayaan-3 landing site (~69.4°S) as a ground-truth check
 
 ### Stage 4 — The explorer UI (4–6 weeks)
-Only now the parts you liked:
+
+**Started out of order, 2026-12-29, at the owner's request.** Stages 2 and 3 are still
+untouched; this is presentation, and it does not make the science stronger. What now
+exists is `docs/relief.html`, a WebGL2 height field of the elevation model with
+adjustable vertical exaggeration and sun angle, the permanently shadowed mask drawn
+over the terrain, and a provenance drawer showing the height texture the view reads.
+
+- [x] A free camera over real measured terrain, craters and all
+- [x] A provenance view: what the picture is made of, and what it is not
+- [ ] Cast shadows. The view shades from the surface normal only, so no peak throws
+      shade across a crater floor. Doing it honestly means marching the horizon in the
+      shader, which is the same computation `illumination.py` already does carefully;
+      until then the magenta mask is the answer and the page says so.
+- [ ] LROC imagery draped over the terrain. LOLA is an altimeter: there is no
+      photograph in this data. The global WAC mosaic is 5.5 GB and equirectangular,
+      which is the wrong product for a pole; a polar mosaic or a Trek/WMS tile source
+      is the thing to find.
+- [ ] Earth→Moon transit and lunar orbit camera stages
+- [ ] Sun and Earth locators from the surface
+- [ ] Progressive detail on zoom; tutorial overlay; explain toggle
+
+The original list:
 
 - Three camera stages: Earth→Moon transit, lunar orbit, surface view
 - Free camera; Sun and Earth locators from the surface

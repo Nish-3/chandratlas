@@ -1,0 +1,8 @@
+{
+  "size": 950,
+  "metres_per_post": 640.0,
+  "height_min_m": -7242.5703125,
+  "height_max_m": 7006.5703125,
+  "encoding": "height = (R*256 + G)/65535 * (max-min) + min; B=255 marks permanent shadow",
+  "source": "NASA LOLA ldem_80s_80m, 80 m/pixel, polar stereographic, 80S to the pole"
+}

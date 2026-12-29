@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chandratlas — the south pole in relief</title>
+<meta name="description" content="The Moon's south pole as a 3D height field built from NASA LOLA laser altimetry: real craters, adjustable vertical exaggeration and sun angle, with the permanently shadowed regions drawn over the terrain.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0c1014">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20fill='%230c1014'/%3E%3Cpath%20d='M3%209.5h26'%20stroke='%23efa743'%20stroke-width='1.6'/%3E%3Ccircle%20cx='16'%20cy='19.5'%20r='5.5'%20fill='%23e85fd0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/sheet.css">
+<link rel="stylesheet" href="assets/atlas.css">
+<link rel="stylesheet" href="assets/relief.css">
+</head>
+<body class="atlas relief">
+
+<header class="atlas-bar">
+  <a class="back" href="index.html">&larr; Results</a>
+  <a class="back" href="atlas.html">Flat sheet</a>
+  <h1>chandratlas <span>the south pole in relief</span></h1>
+  <p class="atlas-meta">LOLA <code>ldem_80s_80m</code> · 640 m/post · 80°S to the pole</p>
+</header>
+
+<main id="stage">
+  <canvas id="scene" tabindex="0"
+          aria-label="Three-dimensional view of the lunar south pole. Drag to orbit, scroll to zoom, arrow keys to turn."></canvas>
+  <p id="loading">Reading the elevation model…</p>
+  <p id="no-webgl" hidden>This view needs WebGL2, which this browser did not provide.
+     The <a href="atlas.html">flat sheet</a> shows the same ground without it.</p>
+</main>
+
+<div class="panel">
+  <fieldset>
+    <legend>Relief</legend>
+    <label class="slider">
+      <span>Vertical exaggeration <b id="exag-value">4.0×</b></span>
+      <input type="range" id="exag" min="1" max="12" step="0.5" value="4">
+    </label>
+  </fieldset>
+  <fieldset>
+    <legend>Sun</legend>
+    <label class="slider">
+      <span>Bearing <b id="sun-az-value">315°</b></span>
+      <input type="range" id="sun-az" min="0" max="359" step="1" value="315">
+    </label>
+    <label class="slider">
+      <span>Height above horizon <b id="sun-el-value">22.00°</b></span>
+      <input type="range" id="sun-el" min="0.25" max="60" step="0.01" value="22">
+    </label>
+    <button type="button" id="real-sun">Set the real polar maximum, 1.54°</button>
+  </fieldset>
+  <fieldset>
+    <legend>Over it</legend>
+    <label><input type="checkbox" id="psr-toggle" checked> <span class="swatch" aria-hidden="true"></span> Permanent shadow</label>
+  </fieldset>
+</div>
+
+<details class="source">
+  <summary>Where this picture comes from</summary>
+  <div class="source-body">
+    <div>
+      <h2>The shape is measured, not drawn</h2>
+      <p>
+        Every crater here is in the data. The surface is NASA's
+        <code>ldem_80s_80m</code>, a laser altimetry model from the Lunar Orbiter Laser
+        Altimeter, 7600 × 7600 postings at 80 m, averaged to 640 m for this view.
+        Elevations run from −7,243 m to +7,007 m against the 1737.4 km reference sphere.
+        <a href="https://pds-geosciences.wustl.edu/missions/lro/lola.htm">PDS Geosciences Node<svg class="ext" aria-hidden="true"><use href="#arrow-ext"/></svg></a>.
+        A work of the US government, in the public domain.
+      </p>
+      <p class="warn">
+        The lighting is not. Shading here is computed from the surface normal, so the
+        terrain shades itself but casts no shadow: no peak throws shade across a crater
+        floor in this view, however low you put the Sun. The magenta is the real answer
+        to that question, carried in from the horizon search —
+        <a href="index.html#corrections">the one that took three corrections</a> — not
+        from anything this page works out.
+      </p>
+      <p class="warn">
+        There is no photograph in it either. An altimeter measures range, not light, so
+        the grey is a regolith tone applied to measured shape. LROC imagery draped over
+        this terrain is the next thing to add, and is not here yet.
+      </p>
+    </div>
+    <figure>
+      <img src="map/heightmap.png" width="950" height="950" loading="lazy" decoding="async"
+           alt="The height texture: a square image in which red and green encode elevation as a 16-bit number and blue marks permanently shadowed ground.">
+      <figcaption>
+        <b>The actual input.</b> Not a rendering — this is the texture the view reads,
+        pixel for pixel. Red and green carry elevation as one 16-bit number, blue marks
+        permanent shadow. <a href="map/heightmap.png">Open it full size<svg class="ext" aria-hidden="true"><use href="#arrow-ext"/></svg></a>,
+        and <a href="map/heightmap.json">the numbers that decode it</a>.
+      </figcaption>
+    </figure>
+  </div>
+</details>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="arrow-ext" viewBox="0 0 10 10"><path d="M2.3 7.7 7.7 2.3M3.7 2.3h4v4"/></symbol>
+</svg>
+
+<script src="assets/relief.js"></script>
+</body>
+</html>

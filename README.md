@@ -7,6 +7,8 @@ enough to land — from NASA laser altimetry, with Chandrayaan-2 comparison to f
 &nbsp;·&nbsp;
 **[Open the south polar sheet →](https://nish-3.github.io/chandratlas/atlas.html)**
 &nbsp;·&nbsp;
+**[See it in relief →](https://nish-3.github.io/chandratlas/relief.html)**
+&nbsp;·&nbsp;
 [![tests](https://github.com/Nish-3/chandratlas/actions/workflows/tests.yml/badge.svg)](https://github.com/Nish-3/chandratlas/actions/workflows/tests.yml)
 
 > **Status: part of Stage 1 of 6.** The terrain and illumination engine works
@@ -82,6 +84,32 @@ The geometry comes from `src/chandratlas/projection.py`. Regenerate the rasters 
 ```bash
 python scripts/stage1_basemap.py          # writes docs/map/*.jpg and psr.png
 ```
+
+## The same ground in relief
+
+[`docs/relief.html`](https://nish-3.github.io/chandratlas/relief.html) is a WebGL2
+height field of the elevation model: real craters, because the shape is measured
+rather than drawn. The mesh carries the silhouette and the surface normal is taken
+per-pixel from the height texture, so craters stay sharp between mesh posts. Vertical
+exaggeration and sun angle are adjustable, with one button that drops the Sun to
+**1.54°**, the highest it ever gets at the pole — the whole reason this place holds
+permanent shadow.
+
+Two things it does not do, both said plainly on the page. It casts no shadows: the
+lighting is local shading from the normal, so no peak throws shade across a crater
+floor. The magenta is the real answer, carried in from the validated horizon search.
+And there is no photograph in it — an altimeter measures range, not light, so the grey
+is a regolith tone over measured shape. Draping LROC imagery is the next step.
+
+A "where this picture comes from" drawer shows the actual height texture the view
+reads, pixel for pixel, with the numbers that decode it.
+
+```bash
+python scripts/stage4_heightmap.py        # writes docs/map/heightmap.png and .json
+```
+
+Unlike the other two pages this one must be served, not opened from disk: browsers
+refuse to upload a `file://` image into a WebGL texture.
 
 ## What is checked
 
