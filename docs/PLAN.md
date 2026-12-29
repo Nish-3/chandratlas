@@ -63,11 +63,54 @@ Purpose: a working thing to build on, and early proof the projection maths is ri
 - [ ] The nine Artemis III candidate regions marked
 - [ ] IAU-approved feature names from the USGS gazetteer
 
-**Blocked, 2026-12-29:** both remaining items need the USGS Gazetteer of Planetary
-Nomenclature, and `planetarynames.wr.usgs.gov` is serving an expired TLS certificate
-(`SEC_E_CERT_EXPIRED`). The names are only mirrored elsewhere as unofficial
-compilations. Nothing goes on the map from a source that cannot be verified; retry the
-host, or write to USGS.
+#### Try later — two blocked data pulls, both checked 2026-12-29
+
+Neither is a dead end. Both are waiting on someone else's server, and both have an
+exact next command. Nothing goes on the map from a source that cannot be verified, so
+until one of these clears, the sheet carries no named features and no regions.
+
+**1. IAU feature names — host certificate expired.**
+The USGS Gazetteer of Planetary Nomenclature is the only authoritative source, and
+`planetarynames.wr.usgs.gov` is serving an expired TLS certificate
+(`curl: (35) ... SEC_E_CERT_EXPIRED`). DNS resolves; the certificate is simply out of
+date, so this is likely to fix itself. Checked alternatives: `data.nasa.gov` carries
+only the 1:1M LAC sheet PDFs, the Astrogeology nomenclature page is a soft 404, and
+the community compilations (planet4589.org, the LTVT CSVs) are unofficial merges last
+revised around 2007.
+
+    curl -sSI https://planetarynames.wr.usgs.gov/     # 200 means try again
+
+When it returns, pull the MOON nomenclature table, keep rows poleward of 80 S, and add
+them as a names layer on `docs/atlas.html`. Do not pass `-k`.
+
+**2. Artemis III candidate regions — the clean file needs a sign-in.**
+The right source exists and is properly licensed: USGS, *Down Selected Artemis III
+Candidate Landing Site Navigational Grids*, 5 December 2024,
+[doi:10.5066/P1MEQ6UK](https://doi.org/10.5066/P1MEQ6UK), ScienceBase item
+`671a6fa8d34efed5620f89f8`, marked **CC0 1.0** (public domain). The regions in it were
+sourced from LROC QuickMap.
+
+The file to want is `A3_9regions-lonlat-simplified.zip`, 637 KB — all nine regions as
+polygons already in longitude and latitude. Its ScienceBase record carries
+`"published": false`, and its download URL redirects to the DOI / login.gov sign-in
+page, so it cannot be fetched anonymously today.
+
+    # the item's file list, no auth needed:
+    curl -s "https://www.sciencebase.gov/catalog/item/671a6fa8d34efed5620f89f8?format=json"
+    # then retry:
+    curl -sSL "https://sciencebase.usgs.gov/manager/download/cm4aea2di00gx0uo7c1j7dlg3"
+
+If that is still gated, the fallback is the eight per-region archives, which *are*
+public under `catalog/file/get?f=__disk__...`. It is an expensive fallback: they run
+67–237 MB each, the server sends no `Accept-Ranges` and ignores `Range` (a 64-byte
+request returned the whole 67 MB), the ninth region, Mons Mouton Plateau, is 1.19 GB
+on the same gated host, and what it yields is the extent of each navigational grid
+rather than the region outline. Ask USGS for the simplified file before spending a
+gigabyte on a worse answer.
+
+NASA's own publications name the nine regions but publish no coordinates: the LPSC
+abstract (NTRS 20250011660) and the 28 October 2024 news release both show them only
+as a figure.
 
 ### Stage 2 — The hazard model (3–5 weeks)
 The ML core.
