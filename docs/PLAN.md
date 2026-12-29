@@ -37,13 +37,43 @@ one does.
 Prove the data is reachable before building anything.
 
 - [x] Download one LOLA polar elevation tile; compute and render slope (done 2026-12-27)
-- [ ] Download the Diviner rock abundance map; confirm its real latitude coverage
+- [x] Confirm Diviner rock abundance coverage (done 2026-12-30, from PDS labels only —
+      see "What Diviner actually covers" below)
 - [x] Confirm ISRO data access route and licence terms (done 2026-12-27 — see
       `DATA_SOURCES.md`; PRADAN is PI/POC-only, use MapBrowse)
 - [ ] Register at <https://chmapbrowse.issdc.gov.in/>; download one OHRC or DFSAR product
 
 **Kill criterion:** if ISRO data cannot be obtained, the comparison angle dies and
 the project needs rethinking. Find out now, not in month three.
+
+#### What Diviner actually covers, 2026-12-30
+
+The plan said "Diviner reaches only ~70S" and noted that one source said 80. Both are
+right, for different products. Read off the PDS labels at the Geosciences Node, no
+bulk download needed:
+
+| Product | Grid | Latitude | Size |
+|---|---|---|---|
+| `dghrm_ra_sam_70s70n_tif` — high-resolution mosaic | 237 m/px | **70S to 70N** | 3.3 GB |
+| `dgdr_ra_avg_cyl_128_jp2` — gridded average | 128 pix/deg | **80S to 80N** | 190 MB |
+| `dgdr_ra_avg_cyl_032_jp2` — gridded average | 32 pix/deg | 60S to 60N | 20 MB |
+
+Every Diviner GDR product in the archive is cylindrical. There is no polar
+stereographic Diviner product at all.
+
+**What this means for Stage 2.** The best southern limit anywhere in the archive is
+80S, and the LOLA sheet this project works on *begins* at 80S. The two do not overlap:
+there is no rock abundance measurement anywhere inside the region of interest. A model
+trained on Diviner and applied here is not interpolating with thin coverage at the
+edges — it is extrapolating across the whole area, with every training sample outside
+it. That is still worth doing, but the honest framing of Stage 2 is a decay curve and
+an error bar, not a map of rock abundance at the pole, and the validation plan of
+holding out latitude bands and reporting how error grows matters more than ever.
+
+**Not yet checked:** 80S is the grid's *declared* extent. Rock abundance is derived
+from how the surface cools at night, so valid data may stop well short of the stated
+boundary, especially in shadow. Settling that needs the 190 MB JP2 and a JPEG 2000
+decoder, and it only sharpens a conclusion that already holds.
 
 **Architecture constraint found at Stage 0:** ISRO data may not be redistributed
 without permission, so the public site carries NASA data and model outputs only, and
