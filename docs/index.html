@@ -61,7 +61,7 @@
 </section>
 
 <section class="grid" style="padding-top:clamp(2rem,4vw,3rem)">
-  <nav class="contents span-all" aria-label="Contents">
+  <nav class="contents wide" aria-label="Contents">
     <a href="#result"><b>§1</b>Result</a>
     <a href="#terrain"><b>§2</b>Terrain</a>
     <a href="#corrections"><b>§3</b>Corrections</a>
@@ -127,9 +127,9 @@
     </table>
     </div>
     <p class="table-note">
-      Both recent high-resolution studies sit about 6.5% above this figure, on grids
-      between two and twenty times finer. Mazarico et al., the study this implementation
-      follows most closely, sits 18% below it.
+      This figure is 6.5% below O'Brien and Byrne (2022) and 6.1% below Barker et al.
+      (2023), the two most recent studies. It is 22% above Mazarico et al. (2011), whose
+      method this implementation follows.
     </p>
   </div>
 
@@ -143,17 +143,20 @@
     <div class="plate-foot">
     <figcaption>
       <b>Plate 1</b>
-      Terrain shadowing over the south pole, 80°S to the pole, on the 640 m grid.
+      Terrain shadowing over the south pole, 80°S to the pole, computed on the 640 m
+      grid. The left panel counts the compass directions from which the Sun clears the
+      local horizon at its yearly peak. The right panel marks the ground where no
+      direction ever does.
       <span class="scroll-hint">Wider than this screen: drag the plate sideways.</span>
       <span class="full"><a href="figures/south_pole_illumination.png">Open the full-resolution plate<svg class="ext" aria-hidden="true"><use href="#arrow-ext"/></svg></a></span>
     </figcaption>
     <dl class="plate-key">
       <div class="key-panel"><dt>Left panel</dt><dd>Clear-Sun fraction</dd></div>
-      <div><dt><span class="key-val">1.0</span></dt><dd>the Sun clears the horizon in every compass direction at its yearly peak</dd></div>
-      <div><dt><span class="key-val">0.0</span></dt><dd>in none of them</dd></div>
+      <div><dt><span class="key-val">1.0</span></dt><dd>every direction</dd></div>
+      <div><dt><span class="key-val">0.0</span></dt><dd>no direction</dd></div>
       <div class="key-panel"><dt>Right panel</dt><dd>Shadow over terrain</dd></div>
-      <div><dt><span class="swatch" aria-hidden="true"></span><span class="sr">Magenta</span></dt><dd>permanently shadowed candidate</dd></div>
-      <div><dt><span class="key-val grey">grey</span></dt><dd>shaded relief, same frame as the left panel</dd></div>
+      <div><dt><span class="swatch" aria-hidden="true"></span><span class="sr">Magenta</span></dt><dd>permanently shadowed</dd></div>
+      <div><dt><span class="key-val grey">grey</span></dt><dd>shaded relief</dd></div>
     </dl>
     </div>
   </figure>
@@ -198,18 +201,20 @@
     <div class="plate-foot">
     <figcaption>
       <b>Plate 2</b>
-      Elevation and slope over the same frame, at the model's native 80 m rather than the
-      640 m used for illumination.
+      Elevation and slope over the same frame, at the elevation model's native 80 m
+      rather than the 640 m used for illumination. Slope is measured across one 80 m
+      pixel, which is why the bright rings on the right are crater rims caught at their
+      steepest.
       <span class="scroll-hint">Wider than this screen: drag the plate sideways.</span>
       <span class="full"><a href="figures/south_pole_slope.png">Open the full-resolution plate<svg class="ext" aria-hidden="true"><use href="#arrow-ext"/></svg></a></span>
     </figcaption>
     <dl class="plate-key">
       <div class="key-panel"><dt>Left panel</dt><dd>Elevation</dd></div>
       <div><dt><span class="key-val">+6 km</span></dt><dd>massif summits</dd></div>
-      <div><dt><span class="key-val">0</span></dt><dd>the 1737.4 km reference sphere</dd></div>
+      <div><dt><span class="key-val">0</span></dt><dd>1737.4 km reference sphere</dd></div>
       <div><dt><span class="key-val">−6 km</span></dt><dd>basin floors</dd></div>
       <div class="key-panel"><dt>Right panel</dt><dd>Slope</dd></div>
-      <div><dt><span class="key-val">0–30°</span></dt><dd>over an 80 m baseline; crater rims read as bright rings</dd></div>
+      <div><dt><span class="key-val">0–30°</span></dt><dd>over an 80 m baseline</dd></div>
     </dl>
     </div>
   </figure>
