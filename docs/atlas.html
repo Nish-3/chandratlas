@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chandratlas — south polar sheet</title>
+<meta name="description" content="A pannable map of the Moon's south pole from NASA LOLA altimetry: shaded relief, elevation, slope at an 80 m baseline, and the permanently shadowed regions, on a graticule computed from the PDS projection.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0c1014">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20fill='%230c1014'/%3E%3Cpath%20d='M3%209.5h26'%20stroke='%23efa743'%20stroke-width='1.6'/%3E%3Ccircle%20cx='16'%20cy='19.5'%20r='5.5'%20fill='%23e85fd0'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/sheet.css">
+<link rel="stylesheet" href="assets/atlas.css">
+</head>
+<body class="atlas">
+
+<header class="atlas-bar">
+  <a class="back" href="index.html">&larr; Results</a>
+  <h1>chandratlas <span>south polar sheet</span></h1>
+  <p class="atlas-meta">LOLA <code>ldem_80s_80m</code> · 320 m/pixel · 80°S to the pole</p>
+</header>
+
+<main id="viewport" tabindex="0" role="application"
+      aria-label="Map of the lunar south pole. Drag to pan, scroll to zoom, arrow keys to move, plus and minus to zoom, zero to fit.">
+  <div id="plane">
+    <img class="base on" data-name="relief" src="map/relief.jpg" width="1900" height="1900"
+         alt="Shaded relief of the lunar south pole, lit from the upper left.">
+    <img class="base" data-name="elevation" data-src="map/elevation.jpg" width="1900" height="1900" alt="">
+    <img class="base" data-name="slope" data-src="map/slope.jpg" width="1900" height="1900" alt="">
+    <img id="psr-layer" class="overlay on" src="map/psr.png" width="1900" height="1900" alt="">
+    <svg id="graticule" class="overlay on" viewBox="0 0 1900 1900" aria-hidden="true"></svg>
+  </div>
+</main>
+
+<div class="panel">
+  <fieldset>
+    <legend>Ground</legend>
+    <label><input type="radio" name="layer" data-layer value="relief" checked> Shaded relief</label>
+    <label><input type="radio" name="layer" data-layer value="elevation"> Elevation</label>
+    <label><input type="radio" name="layer" data-layer value="slope"> Slope</label>
+  </fieldset>
+  <fieldset>
+    <legend>Over it</legend>
+    <label><input type="checkbox" data-toggle="psr-layer" checked> <span class="swatch" aria-hidden="true"></span> Permanent shadow</label>
+    <label><input type="checkbox" data-toggle="graticule" checked> Graticule</label>
+  </fieldset>
+  <div class="zoom">
+    <button type="button" id="zoom-out" aria-label="Zoom out">&minus;</button>
+    <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+    <button type="button" id="zoom-fit">Fit</button>
+  </div>
+</div>
+
+<div class="readout">
+  <dl class="readout-values">
+    <div><dt>Latitude</dt><dd id="read-lat">—</dd></div>
+    <div><dt>Longitude</dt><dd id="read-lon">—</dd></div>
+    <div><dt>From pole</dt><dd id="read-pole">—</dd></div>
+  </dl>
+  <div class="scale">
+    <span id="scale-rule" aria-hidden="true"></span>
+    <span id="scale-label">—</span>
+  </div>
+</div>
+
+<p class="atlas-note">
+  Relief is lit from the upper left at 35° — a drawing convention, not this ground's
+  real illumination, which is in <a href="index.html#result">Plate 1</a>. Slope is over
+  an 80 m baseline. Shadow is the 640 m permanently-shadowed mask, 19,535 km². The
+  graticule is computed from the projection in the PDS label; the scale bar is true at
+  the pole and stretches under 1% at the sheet edge. No feature names yet: the IAU
+  gazetteer is served only from a host whose certificate has expired.
+</p>
+
+<script src="assets/atlas.js"></script>
+</body>
+</html>

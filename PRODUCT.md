@@ -28,7 +28,7 @@ The reader's own world is published planetary science: Icarus and Planetary Scie
 
 ## Capabilities and Constraints
 
-Built and validated: LOLA elevation ingest, slope at an 80 m baseline, horizon-search illumination at 640 m, permanently shadowed region extraction, 82 tests against hand-derivable answers. Not built: the 3D explorer, the hazard model, the NASA/ISRO comparison. Stage 1 of 6.
+Built and validated: LOLA elevation ingest, slope at an 80 m baseline, horizon-search illumination at 640 m, permanently shadowed region extraction, the polar stereographic transformation, and the pannable south polar sheet at `docs/atlas.html`; 97 tests against hand-derivable answers. Not built: the Artemis candidate regions and IAU feature names Stage 1 also calls for (the USGS gazetteer host's certificate has expired), the 3D explorer, the hazard model, the NASA/ISRO comparison. Part of Stage 1 of 6.
 
 Technical constraints: plain HTML and CSS; vanilla JS only if it earns its place; no npm, no framework, no compile step; relative asset paths only; must work opened from disk.
 

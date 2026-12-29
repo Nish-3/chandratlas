@@ -3,13 +3,19 @@
 Mapping where sunlight never reaches the Moon's south pole, and where it is flat
 enough to land — from NASA laser altimetry, with Chandrayaan-2 comparison to follow.
 
-**[Read the Stage 1 results →](https://nish-3.github.io/chandratlas/)**
+**[Read the results →](https://nish-3.github.io/chandratlas/)**
+&nbsp;·&nbsp;
+**[Open the south polar sheet →](https://nish-3.github.io/chandratlas/atlas.html)**
 &nbsp;·&nbsp;
 [![tests](https://github.com/Nish-3/chandratlas/actions/workflows/tests.yml/badge.svg)](https://github.com/Nish-3/chandratlas/actions/workflows/tests.yml)
 
-> **Status: Stage 1 of 6.** The terrain and illumination engine works and is
-> validated against published science. The 3D explorer and the NASA/ISRO
-> comparison are not built yet. See [docs/PLAN.md](docs/PLAN.md).
+> **Status: part of Stage 1 of 6.** The terrain and illumination engine works
+> and is validated against published science, and the south polar sheet puts its
+> layers on a pannable graticule. The Artemis candidate regions and the IAU
+> feature names that Stage 1 also calls for are not on the map yet — the USGS
+> gazetteer is served from a host with an expired certificate. The hazard model,
+> the NASA/ISRO comparison and the 3D explorer are not built.
+> See [docs/PLAN.md](docs/PLAN.md).
 
 ![South pole elevation and slope](docs/figures/south_pole_slope.png)
 
@@ -62,9 +68,24 @@ resolution from 640 m to 320 m moved the answer by 5 %, not the 3× needed. That
 matches Barker et al., who find PSRs under 1 km² hold only 15 % ± 5 % of total
 PSR area.
 
+## The south polar sheet
+
+[`docs/atlas.html`](https://nish-3.github.io/chandratlas/atlas.html) draws the same
+ground as a map rather than a figure: shaded relief, elevation and slope as
+switchable grounds, the permanently shadowed mask over the top, a graticule computed
+from the projection in the PDS label, and a latitude and longitude readout under the
+cursor. Plain HTML, CSS and one 290-line script; no build step, and it opens from
+disk as readily as from the web.
+
+The geometry comes from `src/chandratlas/projection.py`. Regenerate the rasters with:
+
+```bash
+python scripts/stage1_basemap.py          # writes docs/map/*.jpg and psr.png
+```
+
 ## What is checked
 
-82 tests, each against an answer derivable by hand rather than against the code's
+97 tests, each against an answer derivable by hand rather than against the code's
 own output:
 
 - A plane tilted 1°, 5°, 15°, 30°, 45° reads back to within 0.01°
@@ -72,6 +93,9 @@ own output:
 - Curvature drop matches `d²/2R`; a blocker at 100 km needs 5,566 m
 - Peak solar elevation is 1.54° at the pole, 6.54° at 85°S, 11.54° at 80°S
 - Grid area poleward of 80°S lands within 0.8 % of the spherical cap
+- Longitude 0 runs straight up the sheet and 90°E to the right, as the PDS
+  projection catalogue describes it, and a square grid's corners reach
+  90 − 2·arctan(√2·tan(colatitude/2))
 
 ```bash
 python -m pytest -q

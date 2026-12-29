@@ -36,7 +36,7 @@ one does.
 ### Stage 0 — Data spike (days)
 Prove the data is reachable before building anything.
 
-- [ ] Download one LOLA polar elevation tile; compute and render slope
+- [x] Download one LOLA polar elevation tile; compute and render slope (done 2026-12-27)
 - [ ] Download the Diviner rock abundance map; confirm its real latitude coverage
 - [x] Confirm ISRO data access route and licence terms (done 2026-12-27 — see
       `DATA_SOURCES.md`; PRADAN is PI/POC-only, use MapBrowse)
@@ -54,6 +54,20 @@ A plain map of the south pole with the nine Artemis candidate regions marked and
 IAU-approved feature names from the USGS gazetteer. No 3D yet. Ugly is fine.
 
 Purpose: a working thing to build on, and early proof the projection maths is right.
+
+- [x] A pannable south polar sheet: shaded relief, elevation, slope, the permanently
+      shadowed mask, and a graticule computed from the PDS projection, with a live
+      latitude and longitude readout (`docs/atlas.html`, done 2026-12-29)
+- [x] Projection maths proved: `src/chandratlas/projection.py`, 15 tests against
+      hand-derivable answers and against the PDS catalogue's own worked example
+- [ ] The nine Artemis III candidate regions marked
+- [ ] IAU-approved feature names from the USGS gazetteer
+
+**Blocked, 2026-12-29:** both remaining items need the USGS Gazetteer of Planetary
+Nomenclature, and `planetarynames.wr.usgs.gov` is serving an expired TLS certificate
+(`SEC_E_CERT_EXPIRED`). The names are only mirrored elsewhere as unofficial
+compilations. Nothing goes on the map from a source that cannot be verified; retry the
+host, or write to USGS.
 
 ### Stage 2 — The hazard model (3–5 weeks)
 The ML core.

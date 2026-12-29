@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>chandratlas — permanent shadow and landable slope at the lunar south pole</title>
-<meta name="description" content="Permanently shadowed regions poleward of 80°S cover 19,535 km², computed from NASA LOLA laser altimetry on a 640 m grid and checked against four published studies. Stage 1 of 6.">
+<meta name="description" content="Permanently shadowed regions poleward of 80°S cover 19,535 km², computed from NASA LOLA laser altimetry on a 640 m grid and checked against four published studies, with a pannable map of the same ground.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0c1014">
 <meta property="og:type" content="website">
@@ -26,7 +26,7 @@
   <div class="span-all">
     <div class="masthead-row">
       <h1 class="wordmark">chandratlas</h1>
-      <p class="stage"><a class="url" href="https://github.com/Nish-3/chandratlas">github.com/Nish-3/chandratlas<svg class="ext" aria-hidden="true"><use href="#arrow-ext"/></svg></a></p>
+      <p class="stage"><a class="url sheet-link" href="atlas.html">South polar sheet</a> <a class="url" href="https://github.com/Nish-3/chandratlas">github.com/Nish-3/chandratlas<svg class="ext" aria-hidden="true"><use href="#arrow-ext"/></svg></a></p>
     </div>
     <p class="product-label">
       <span>NASA LRO · LOLA</span> <span>LDEM_80S_80M</span> · <span>7600 × 7600</span> ·
@@ -48,14 +48,17 @@
     <p class="lede-sub">
       Computed from NASA laser altimetry on a 640-metre grid, and within 6.6% of the two
       modern high-resolution studies of the same ground.
+      <a class="go" href="atlas.html">Open the south polar sheet<svg class="ext" aria-hidden="true"><use href="#arrow-ext"/></svg></a>
     </p>
   </div>
 
   <div class="aside standing">
     <p>
-      <span class="stage">Stage 1 of 6</span>
-      The terrain and illumination engine is built and validated against published science.
-      The hazard model, the NASA/ISRO instrument comparison and the 3D explorer are not built.
+      <span class="stage">Stage 1 of 6, in part</span>
+      The terrain and illumination engine is built and validated against published science,
+      and its layers are on the <a href="atlas.html">south polar sheet</a>. The feature
+      names Stage 1 also asks for, the hazard model, the NASA/ISRO instrument comparison
+      and the 3D explorer are not built.
     </p>
   </div>
 </section>
@@ -346,12 +349,21 @@
 <section class="grid" id="status">
   <p class="rail">§5<b>Status</b></p>
 
-  <h2>Stage 1 of 6, and five stages that do not exist</h2>
+  <h2>Part of Stage 1, and five stages that do not exist</h2>
 
   <p>
-    What is on this page is the whole of what is built: read the LOLA elevation model,
+    What is built is the pipeline behind this page — read the LOLA elevation model,
     compute slope, compute illumination across a year, extract the permanently shadowed
-    regions, and check the result against the literature.
+    regions, check the result against the literature — and the
+    <a href="atlas.html">south polar sheet</a>, which puts those same layers on a
+    graticule you can pan and zoom.
+  </p>
+
+  <p>
+    The sheet is Stage 1 in part, not in whole. The plan asks for the nine Artemis
+    candidate regions and the IAU-approved feature names alongside the terrain; neither
+    is there. The gazetteer that carries those names is served only from a host whose
+    certificate has expired, and nothing is going on the map from an unverified source.
   </p>
 
   <p>
@@ -422,7 +434,7 @@
   </div>
 
   <div class="wide colophon">
-    <span>chandratlas · Stage 1 · December 2026</span>
+    <span>chandratlas · Stage 1, in part · December 2026</span>
     <a class="url" href="https://github.com/Nish-3/chandratlas">github.com/Nish-3/chandratlas<svg class="ext" aria-hidden="true"><use href="#arrow-ext"/></svg></a>
   </div>
 </footer>
