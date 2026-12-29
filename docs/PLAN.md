@@ -195,14 +195,29 @@ Even where it trained, the model beats a constant by 4 %. Everywhere south of 72
 is *worse* than a constant. The region this project exists for starts at 80 S, beyond
 every row in that table.
 
-**Before calling Stage 2 dead, three things are missing and each could change it.**
-The grid is 32 pix/deg, about 950 m, and rock abundance is a metre-scale property —
-averaging terrain to a kilometre removes exactly the roughness that ought to carry the
-signal. Both source products are native 128 pix/deg (237 m) and the scripts take
-`--ppd 128`. And the feature set is only elevation, slope, roughness and curvature;
-the plan also calls for crater proximity from the Robbins catalogue and illumination
-statistics, neither of which is in yet. Re-run at 128 ppd with the full feature set
-before concluding anything.
+**Resolution was the first suspect, and it is mostly cleared.** Rock abundance is a
+metre-scale property, so averaging terrain to a kilometre should have removed the
+roughness carrying the signal. Doubling the feature resolution to 64 pix/deg (474 m)
+barely moved it:
+
+| | 32 ppd (950 m) | 64 ppd (474 m) |
+|---|---|---|
+| in-sample skill | +4.3 % | +5.1 % |
+| in-sample r | +0.230 | +0.242 |
+| 70–72 S skill | +0.2 % | +0.6 % |
+| 78–80 S skill | −4.1 % | −4.1 % |
+| 78–80 S r | +0.073 | +0.071 |
+
+Four times the pixels bought 0.8 points of in-sample skill and nothing at all out of
+sample. A further step to 128 ppd (237 m) would plausibly buy about as little, and it
+needs a chunked implementation — at full resolution the band does not fit in memory —
+so it is no longer the priority it looked like.
+
+**What is still untested is the feature set.** It is only elevation, slope, roughness
+and curvature. The plan also calls for crater proximity from the Robbins catalogue and
+illumination statistics, and with resolution largely ruled out those are now the
+better explanation for why terrain alone cannot see rock abundance: fresh ejecta is
+what makes a surface blocky, and freshness is not a shape.
 
 **Two traps found on the way, both silent.**
 

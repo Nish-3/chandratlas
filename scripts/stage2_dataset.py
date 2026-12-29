@@ -118,15 +118,19 @@ def terrain_features(heights: np.ndarray, ppd: int, latitude: np.ndarray) -> dic
     d_ns, d_ew = np.gradient(heights.astype(np.float64))
     slope = np.degrees(np.arctan(np.hypot(d_ew / spacing_ew, d_ns / spacing_ns)))
 
+    # Running sums rather than a 3x3 stack: stacking nine copies of the band
+    # costs 4 GB at 128 pix/deg and this costs two arrays.
     pad = np.pad(heights, 1, mode="edge")
-    stack = np.stack(
-        [
-            pad[r : r + heights.shape[0], c : c + heights.shape[1]]
-            for r in range(3)
-            for c in range(3)
-        ]
-    )
-    roughness = stack.std(axis=0)
+    total = np.zeros_like(heights, dtype=np.float64)
+    total_sq = np.zeros_like(heights, dtype=np.float64)
+    for r in range(3):
+        for c in range(3):
+            window = pad[r : r + heights.shape[0], c : c + heights.shape[1]]
+            total += window
+            total_sq += np.square(window, dtype=np.float64)
+    mean = total / 9.0
+    roughness = np.sqrt(np.maximum(total_sq / 9.0 - mean * mean, 0.0))
+    del total, total_sq, mean
 
     laplacian = pad[0:-2, 1:-1] + pad[2:, 1:-1] + pad[1:-1, 0:-2] + pad[1:-1, 2:] - 4 * heights
     curvature = laplacian / (spacing_ns * spacing_ew)
@@ -144,6 +148,14 @@ def main() -> int:
     parser.add_argument("--lola", type=Path, required=True)
     parser.add_argument("--diviner", type=Path, required=True)
     parser.add_argument("--ppd", type=int, default=32)
+    parser.add_argument(
+        "--stride",
+        type=int,
+        default=1,
+        help="keep every Nth pixel in the saved table. Features are still computed at "
+        "full --ppd resolution; this only thins the sample count, which nothing in the "
+        "result depends on.",
+    )
     parser.add_argument("--out", type=Path, default=REPO / "data" / "processed" / "stage2_band.npz")
     args = parser.parse_args()
 
@@ -163,7 +175,7 @@ def main() -> int:
     latitude = BAND_NORTH - (np.arange(rows) + 0.5) / args.ppd
 
     feats_ok = terrain_features(aligned, args.ppd, latitude)
-    feats_bad = terrain_features(heights, args.ppd, latitude)
+    del aligned
 
     valid = np.isfinite(rock)
     kept = rock[valid]
@@ -180,18 +192,33 @@ def main() -> int:
 
     print("alignment check, slope against rock abundance:")
     print(f"  columns rolled by half the grid : r = {corr(feats_ok['slope']):+.3f}")
-    print(f"  paired straight through         : r = {corr(feats_bad['slope']):+.3f}")
+    half_back = np.roll(feats_ok["slope"], half, axis=1)
+    print(f"  paired straight through         : r = {corr(half_back):+.3f}")
+    del half_back
+
+    step = max(1, args.stride)
+    if step > 1:
+        print(
+            f"keeping every {step}th pixel: "
+            f"{rock[::step, ::step].size:,} cells saved of {rock.size:,}"
+        )
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(
         args.out,
-        rock=rock.astype(np.float32),
-        coverage=coverage.astype(np.float32),
-        latitude=latitude.astype(np.float32),
+        rock=rock[::step, ::step].astype(np.float32),
+        coverage=coverage[::step, ::step].astype(np.float32),
+        latitude=latitude[::step].astype(np.float32),
         ppd=np.int32(args.ppd),
-        **feats_ok,
+        stride=np.int32(step),
+        **{k: v[::step, ::step] for k, v in feats_ok.items()},
     )
-    print(f"  {args.out.relative_to(REPO)}  {args.out.stat().st_size / 1024 / 1024:.1f} MB")
+    shown = args.out.resolve()
+    try:
+        shown = shown.relative_to(REPO)
+    except ValueError:
+        pass
+    print(f"  {shown}  {args.out.stat().st_size / 1024 / 1024:.1f} MB")
     return 0
 
 
