@@ -219,6 +219,31 @@ illumination statistics, and with resolution largely ruled out those are now the
 better explanation for why terrain alone cannot see rock abundance: fresh ejecta is
 what makes a surface blocky, and freshness is not a shape.
 
+#### Robbins crater catalogue — all three routes dead, 2026-12-30
+
+Wanted for the crater-proximity feature. The Astropedia landing page is alive and
+describes the product (1.3 million craters, complete to about 1–2 km, Robbins 2019),
+but nothing serves the data:
+
+- `pdsimage2.wr.usgs.gov/Individual_Investigations/moon_lro.kaguya_multi_craterdatabase_robbins_2018/`
+  — linked from the page, now returns a GitHub Pages single-page-app 404.
+- The CKAN resource behind the page's download control returns the same 2,069-byte
+  `.vrt` whatever filename is requested. The CSV is not exposed, and
+  `ckan/api/3/action/package_show` 404s.
+- `astropedia.astrogeology.usgs.gov`, the host the page's own download link points at,
+  **does not resolve in DNS**.
+
+One useful thing did come out of the `.vrt`: the schema of the file to look for.
+`Catalog_Moon_Release_20180815_1kmPlus.csv`, in Moon 2000 (`IAU2000:30100`), east
+longitude, with `CRATER_ID`, `LAT_ELLI_IMG`, `LON_ELLI_IMG`, `DIAM_CIRC_IMG` and
+companions. Retry the Astropedia host, or go to Robbins (2019, *JGR Planets*) and the
+author directly. Note the catalogue is complete only to 1–2 km, so at 474 m postings
+crater proximity will be a coarse feature however it arrives.
+
+Illumination statistics are the other untried feature and need no download — the
+horizon search already exists — but it is written for polar stereographic grids and
+this band is simple cylindrical, so it needs the geometry redone rather than reused.
+
 **Two traps found on the way, both silent.**
 
 *The grids disagree about longitude.* LOLA runs 0 to 360 with CENTER_LONGITUDE 180;
