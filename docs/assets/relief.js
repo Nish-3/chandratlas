@@ -28,7 +28,7 @@
   var MESH = 640;                 /* vertices per side */
   var state = {
     azimuth: 0.6, elevation: 0.62, distance: 720,
-    exaggeration: 4, sunAzimuth: 315, sunElevation: 22, psr: true, range: null
+    exaggeration: 4, sunAzimuth: 315, sunElevation: 22, psr: true, photo: 0, range: null
   };
 
   /* ------------------------------------------------------------- shaders */
@@ -59,11 +59,13 @@
   precision highp float;
   in vec2 v_uv;
   uniform sampler2D u_height;
+  uniform sampler2D u_photo;
   uniform vec2 u_range;
   uniform float u_exag;
   uniform float u_texel;        /* 1 / texture size */
   uniform vec3 u_sun;
   uniform bool u_psr;
+  uniform float u_photoMix;     /* 0 regolith tone, 1 LROC photograph */
   out vec4 fragColor;
 
   float heightKm(vec2 uv) {
@@ -94,6 +96,15 @@
     vec3 regolith = vec3(0.62, 0.60, 0.58);
     vec3 colour = regolith * (0.055 + 0.945 * shade);
 
+    if (u_photoMix > 0.0) {
+      /* The mosaic already carries the Sun it was taken under, so shading it
+         again would light it twice. A light touch keeps the landform legible
+         in three dimensions without inventing illumination. */
+      float albedo = texture(u_photo, vec2(v_uv.x, v_uv.y)).r;
+      vec3 photo = vec3(albedo) * mix(1.0, 0.35 + 0.65 * shade, 0.45);
+      colour = mix(colour, photo, u_photoMix);
+    }
+
     if (u_psr && texture(u_height, v_uv).b > 0.5) {
       colour = mix(colour, vec3(0.91, 0.37, 0.82), 0.72);
     }
@@ -121,7 +132,8 @@
   gl.useProgram(program);
 
   var uni = {};
-  ['u_mvp', 'u_height', 'u_range', 'u_exag', 'u_texel', 'u_sun', 'u_psr'].forEach(function (n) {
+  ['u_mvp', 'u_height', 'u_photo', 'u_range', 'u_exag', 'u_texel', 'u_sun', 'u_psr',
+   'u_photoMix'].forEach(function (n) {
     uni[n] = gl.getUniformLocation(program, n);
   });
 
@@ -239,6 +251,7 @@
       Math.cos(sunEl) * Math.cos(sunAz),
       Math.sin(sunEl));
     gl.uniform1i(uni.u_psr, state.psr ? 1 : 0);
+    gl.uniform1f(uni.u_photoMix, state.photo);
     gl.drawElements(gl.TRIANGLES, state.indexCount, gl.UNSIGNED_INT, 0);
   }
 
@@ -348,6 +361,41 @@
   bind('exag', 'exaggeration', 'exag-value', function (v) { return v.toFixed(1) + '\u00D7'; });
   bind('sun-az', 'sunAzimuth', 'sun-az-value', function (v) { return v.toFixed(0) + '\u00B0'; });
   bind('sun-el', 'sunElevation', 'sun-el-value', function (v) { return v.toFixed(2) + '\u00B0'; });
+
+  var photoLoaded = false;
+  function loadPhoto(then) {
+    if (photoLoaded) { then(); return; }
+    var image = new Image();
+    image.onload = function () {
+      var texture = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB8, gl.RGB, gl.UNSIGNED_BYTE, image);
+      gl.useProgram(program);
+      gl.uniform1i(uni.u_photo, 1);
+      photoLoaded = true;
+      then();
+    };
+    image.onerror = then;
+    image.src = 'map/photo.jpg';
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('[name="surface"]'), function (input) {
+    input.addEventListener('change', function () {
+      var chosen = document.querySelector('[name="surface"]:checked');
+      var wantPhoto = chosen && chosen.value === 'photo';
+      if (wantPhoto) {
+        loadPhoto(function () { state.photo = 1; invalidate(); });
+      } else {
+        state.photo = 0;
+        invalidate();
+      }
+    });
+  });
 
   var psrToggle = document.getElementById('psr-toggle');
   if (psrToggle) psrToggle.addEventListener('change', function () {

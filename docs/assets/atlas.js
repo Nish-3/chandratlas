@@ -284,7 +284,11 @@
   Array.prototype.forEach.call(document.querySelectorAll('[data-toggle]'), function (input) {
     input.addEventListener('change', function () {
       var target = document.getElementById(input.dataset.toggle);
-      if (target) target.classList.toggle('on', input.checked);
+      if (!target) return;
+      if (input.checked && !target.getAttribute('src') && target.dataset.src) {
+        target.setAttribute('src', target.dataset.src);
+      }
+      target.classList.toggle('on', input.checked);
     });
   });
 

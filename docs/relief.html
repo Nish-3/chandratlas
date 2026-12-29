@@ -31,6 +31,11 @@
 
 <div class="panel">
   <fieldset>
+    <legend>Surface</legend>
+    <label><input type="radio" name="surface" value="shade" checked> Regolith tone</label>
+    <label><input type="radio" name="surface" value="photo"> LROC photograph</label>
+  </fieldset>
+  <fieldset>
     <legend>Relief</legend>
     <label class="slider">
       <span>Vertical exaggeration <b id="exag-value">4.0×</b></span>
@@ -76,10 +81,23 @@
         <a href="index.html#corrections">the one that took three corrections</a> — not
         from anything this page works out.
       </p>
+      <h2>The photograph is real too</h2>
+      <p>
+        Switch the surface to <b>LROC photograph</b> and the grey is replaced by the
+        Lunar Reconnaissance Orbiter Wide Angle Camera mosaic,
+        <code>LRO_WAC_Mosaic_Global_303ppd_v02</code>, pulled from
+        <a href="https://trek.nasa.gov/moon/">NASA Trek<svg class="ext" aria-hidden="true"><use href="#arrow-ext"/></svg></a>
+        and resampled from equirectangular onto this grid through the same tested
+        projection the rest of the project uses. NASA/GSFC/Arizona State University.
+      </p>
       <p class="warn">
-        There is no photograph in it either. An altimeter measures range, not light, so
-        the grey is a regolith tone applied to measured shape. LROC imagery draped over
-        this terrain is the next thing to add, and is not here yet.
+        It carries its own Sun: the mosaic was photographed under the real, almost
+        horizontal polar light, so the shadows in it are the ones that happened to be
+        there when the frames were taken. The relief is shaded over it only faintly, to
+        keep the landform readable in three dimensions, and the sun sliders do not move
+        the shadows inside the photograph. Cross-checking the two tells you the
+        reprojection is right: crater rims in the photograph sit on crater rims in the
+        altimetry.
       </p>
     </div>
     <figure>

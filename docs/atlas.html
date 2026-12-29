@@ -27,6 +27,8 @@
          alt="Shaded relief of the lunar south pole, lit from the upper left.">
     <img class="base" data-name="elevation" data-src="map/elevation.jpg" width="1900" height="1900" alt="">
     <img class="base" data-name="slope" data-src="map/slope.jpg" width="1900" height="1900" alt="">
+    <img class="base" data-name="photo" data-src="map/photo.jpg" width="1900" height="1900" alt="">
+    <img id="nac-layer" class="overlay nac" data-src="map/psrphoto.jpg" width="1900" height="1900" alt="">
     <img id="psr-layer" class="overlay on" src="map/psr.png" width="1900" height="1900" alt="">
     <svg id="graticule" class="overlay on" viewBox="0 0 1900 1900" aria-hidden="true"></svg>
   </div>
@@ -38,10 +40,12 @@
     <label><input type="radio" name="layer" data-layer value="relief" checked> Shaded relief</label>
     <label><input type="radio" name="layer" data-layer value="elevation"> Elevation</label>
     <label><input type="radio" name="layer" data-layer value="slope"> Slope</label>
+    <label><input type="radio" name="layer" data-layer value="photo"> LROC photograph</label>
   </fieldset>
   <fieldset>
     <legend>Over it</legend>
-    <label><input type="checkbox" data-toggle="psr-layer" checked> <span class="swatch" aria-hidden="true"></span> Permanent shadow</label>
+    <label><input type="checkbox" data-toggle="psr-layer" checked> <span class="swatch" aria-hidden="true"></span> Permanent shadow, computed</label>
+    <label><input type="checkbox" data-toggle="nac-layer"> <span class="swatch lit" aria-hidden="true"></span> Shadow photographed (NAC)</label>
     <label><input type="checkbox" data-toggle="graticule" checked> Graticule</label>
   </fieldset>
   <div class="zoom">
@@ -68,8 +72,12 @@
   real illumination, which is in <a href="index.html#result">Plate 1</a>. Slope is over
   an 80 m baseline. Shadow is the 640 m permanently-shadowed mask, 19,535 km². The
   graticule is computed from the projection in the PDS label; the scale bar is true at
-  the pole and stretches under 1% at the sheet edge. No feature names yet: the IAU
-  gazetteer is served only from a host whose certificate has expired.
+  the pole and stretches under 1% at the sheet edge. The photograph is the LROC Wide
+  Angle Camera mosaic and the imaged shadow is the NAC long-exposure polar mosaic, both
+  NASA/GSFC/Arizona State University by way of NASA Trek, resampled onto this grid.
+  <b>91% of the ground NASA photographed as shadowed falls inside the computed mask,
+  99% within 2 km of it.</b> No feature names yet: the IAU gazetteer is served only
+  from a host whose certificate has expired.
 </p>
 
 <script src="assets/atlas.js"></script>

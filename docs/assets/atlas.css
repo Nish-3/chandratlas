@@ -152,6 +152,11 @@ body.atlas {
 .panel label:hover { color: var(--bone-lit); }
 .panel input { margin: 0; flex: none; }
 .panel .swatch { width: 0.7rem; height: 0.7rem; background: var(--psr); flex: none; }
+.panel .swatch.lit { background: #cfd6dc; }
+
+/* The NAC mosaic is black everywhere it holds no frames, so screening it over
+   the ground shows only the shadow interiors that were actually photographed. */
+#plane .overlay.nac { mix-blend-mode: screen; }
 
 .zoom { display: flex; gap: 0.35rem; }
 .zoom button {

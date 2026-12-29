@@ -144,10 +144,13 @@ over the terrain, and a provenance drawer showing the height texture the view re
       shade across a crater floor. Doing it honestly means marching the horizon in the
       shader, which is the same computation `illumination.py` already does carefully;
       until then the magenta mask is the answer and the page says so.
-- [ ] LROC imagery draped over the terrain. LOLA is an altimeter: there is no
-      photograph in this data. The global WAC mosaic is 5.5 GB and equirectangular,
-      which is the wrong product for a pole; a polar mosaic or a Trek/WMS tile source
-      is the thing to find.
+- [x] LROC imagery draped over the terrain (done 2026-12-30). Not the 5.5 GB
+      equirectangular GeoTIFF: NASA Trek serves the same WAC mosaic as WMTS tiles, so
+      `scripts/stage4_imagery.py` pulls the 512 tiles covering 78.75 S to the pole at
+      zoom 6 and resamples them onto the polar grid through `projection.py`. The same
+      script fetches `NAC_POLE_PSR_SOUTH_STRETCH_EQ`, the long-exposure mosaic of the
+      insides of shadowed craters, which gave an independent check on the PSR result:
+      91% of photographed shadow lands inside the computed mask, 99% within 2 km.
 - [ ] Earth→Moon transit and lunar orbit camera stages
 - [ ] Sun and Earth locators from the surface
 - [ ] Progressive detail on zoom; tutorial overlay; explain toggle

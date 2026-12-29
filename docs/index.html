@@ -345,6 +345,23 @@
     The suite runs with <code>python -m pytest -q</code> against the elevation model
     fetched from the NASA PDS; no account or key is needed.
   </p>
+
+  <h3><span class="fno">+</span>A check the tests cannot make</h3>
+  <p>
+    Tests compare this code against arithmetic. They cannot tell you whether the shadow
+    is in the right place on the Moon. NASA has photographed the insides of many of
+    these craters with long Narrow Angle Camera exposures, which is an answer arrived at
+    by pointing a camera rather than by running a horizon search.
+  </p>
+  <p>
+    Laid on the same grid, <b>91% of the ground in that mosaic falls inside the
+    permanently shadowed mask computed here, and 99% falls within 2 km of it.</b> The
+    other direction is less flattering and worth saying: only 44% of the computed mask
+    has been imaged that way, because NASA has targeted some shadowed craters and not
+    others. This is a consistency check, not an area comparison — the mosaic's edge is
+    where the imaging stopped, not where the shadow does. Both layers can be switched on
+    together on <a href="atlas.html">the sheet</a>.
+  </p>
 </section>
 
 <section class="grid" id="status">
@@ -377,9 +394,10 @@
 
   <p>
     <a href="relief.html">The relief view</a> is a piece of Stage 4, taken out of
-    order. It is presentation, and it makes none of the above any more certain: it
-    shades the terrain from the surface normal, so it casts no shadows, and it carries
-    no photography, because an altimeter does not record any.
+    order. It shades the terrain from the surface normal, so it casts no shadows of its
+    own. It can now wear the real LROC photograph instead of a regolith tone, which an
+    altimeter cannot supply — that imagery is a separate NASA product, resampled onto
+    this grid, and it brought the cross-check in §4 with it.
   </p>
 
   <p>
@@ -413,6 +431,16 @@
         the pole. From the
         <a href="https://pds-geosciences.wustl.edu/missions/lro/lola.htm">PDS Geosciences Node<svg class="ext" aria-hidden="true"><use href="#arrow-ext"/></svg></a>.
         A work of the US government, in the public domain.
+      </p>
+    </div>
+    <div>
+      <h3>LROC imagery</h3>
+      <p>
+        The photograph and the imaged-shadow layer are the Wide Angle Camera global
+        mosaic and the Narrow Angle Camera long-exposure polar mosaic, served by
+        <a href="https://trek.nasa.gov/moon/">NASA Trek<svg class="ext" aria-hidden="true"><use href="#arrow-ext"/></svg></a>
+        and resampled here onto the polar grid.
+        NASA/GSFC/Arizona State University.
       </p>
     </div>
     <div>

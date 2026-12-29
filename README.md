@@ -95,18 +95,39 @@ exaggeration and sun angle are adjustable, with one button that drops the Sun to
 **1.54°**, the highest it ever gets at the pole — the whole reason this place holds
 permanent shadow.
 
-Two things it does not do, both said plainly on the page. It casts no shadows: the
-lighting is local shading from the normal, so no peak throws shade across a crater
-floor. The magenta is the real answer, carried in from the validated horizon search.
-And there is no photograph in it — an altimeter measures range, not light, so the grey
-is a regolith tone over measured shape. Draping LROC imagery is the next step.
+The surface can be a regolith tone over measured shape, or the real **LROC Wide Angle
+Camera mosaic** draped on the terrain. An altimeter measures range and not light, so
+the photograph is a separate NASA product, pulled from NASA Trek and resampled from
+equirectangular onto this polar grid through the same tested projection.
+NASA/GSFC/Arizona State University.
+
+One thing the view does not do, said plainly on the page: it casts no shadows. The
+lighting is local shading from the surface normal, so no peak throws shade across a
+crater floor. The magenta is the real answer, carried in from the validated horizon
+search.
 
 A "where this picture comes from" drawer shows the actual height texture the view
 reads, pixel for pixel, with the numbers that decode it.
 
 ```bash
 python scripts/stage4_heightmap.py        # writes docs/map/heightmap.png and .json
+python scripts/stage4_imagery.py --layers photo psrphoto   # fetches LROC tiles
 ```
+
+## The photograph checks the shadow
+
+LROC has photographed the insides of many polar craters with long Narrow Angle Camera
+exposures — an answer reached by pointing a camera, not by running a horizon search.
+Resampled onto the same grid:
+
+- **91 %** of the ground in that mosaic falls inside the permanently shadowed mask
+  computed here, and **99 %** falls within 2 km of it
+- only **44 %** of the computed mask has been imaged that way, because NASA has
+  targeted some shadowed craters and not others
+
+It is a consistency check rather than an area comparison — the mosaic's edge is where
+the imaging stopped, not where the shadow does. Both layers can be switched on together
+on the sheet.
 
 Unlike the other two pages this one must be served, not opened from disk: browsers
 refuse to upload a `file://` image into a WebGL texture.
