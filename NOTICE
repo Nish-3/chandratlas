@@ -1,0 +1,14 @@
+DATA NOTICE
+
+This notice covers the data this project uses. The code licence is in LICENSE.
+
+NASA Lunar Reconnaissance Orbiter (LOLA) data used by this project is a work of
+the United States Government and is in the public domain. It is not included in
+this repository; scripts download it from NASA's Planetary Data System.
+
+ISRO Chandrayaan-2 data is NOT public domain and is NOT redistributed here.
+ISSDC permits non-profit scientific use but states that users "do not have the
+right to copy, lease or loan the satellite data without the prior permission of
+ISRO/DOS". Any future use will carry the ISSDC acknowledgement and the
+"(c) reserved ISRO" mark, and will not be redistributed without written
+permission.

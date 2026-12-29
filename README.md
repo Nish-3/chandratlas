@@ -3,6 +3,10 @@
 Mapping where sunlight never reaches the Moon's south pole, and where it is flat
 enough to land — from NASA laser altimetry, with Chandrayaan-2 comparison to follow.
 
+**[Read the Stage 1 results →](https://nish-3.github.io/chandratlas/)**
+&nbsp;·&nbsp;
+[![tests](https://github.com/Nish-3/chandratlas/actions/workflows/tests.yml/badge.svg)](https://github.com/Nish-3/chandratlas/actions/workflows/tests.yml)
+
 > **Status: Stage 1 of 6.** The terrain and illumination engine works and is
 > validated against published science. The 3D explorer and the NASA/ISRO
 > comparison are not built yet. See [docs/PLAN.md](docs/PLAN.md).
@@ -124,5 +128,6 @@ Journal*).
 
 ## Licence
 
-Code: MIT. Figures derived from NASA data are public domain. Nothing here
-redistributes ISRO data.
+Code: MIT, in [LICENSE](LICENSE). Figures derived from NASA data are public
+domain. Nothing here redistributes ISRO data — the data terms for both agencies
+are in [NOTICE](NOTICE).
