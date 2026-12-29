@@ -63,17 +63,46 @@ stereographic Diviner product at all.
 
 **What this means for Stage 2.** The best southern limit anywhere in the archive is
 80S, and the LOLA sheet this project works on *begins* at 80S. The two do not overlap:
-there is no rock abundance measurement anywhere inside the region of interest. A model
+there is no rock abundance measurement anywhere inside the region of interest, and the
+measurements that sit closest to it are half missing. A model
 trained on Diviner and applied here is not interpolating with thin coverage at the
 edges — it is extrapolating across the whole area, with every training sample outside
 it. That is still worth doing, but the honest framing of Stage 2 is a decay curve and
 an error bar, not a map of rock abundance at the pole, and the validation plan of
 holding out latitude bands and reporting how error grows matters more than ever.
 
-**Not yet checked:** 80S is the grid's *declared* extent. Rock abundance is derived
-from how the surface cools at night, so valid data may stop well short of the stated
-boundary, especially in shadow. Settling that needs the 190 MB JP2 and a JPEG 2000
-decoder, and it only sharpens a conclusion that already holds.
+**Checked, same day.** 80S is the grid's declared extent, and the worry was that
+valid data would stop well short of it, since rock abundance comes from how the
+surface cools at night. It does not stop short — but it thins badly. Measured over
+`dgdr_ra_avg_cyl_128_jp2` (190 MB, decoded at quarter scale), counting a pixel as
+present when it is not the -32768 missing constant:
+
+| Latitude | Pixels with data |
+|---|---|
+| equator | 100 % |
+| 60 S | 99.4 % |
+| 65 S | 97.5 % |
+| 70 S | 91.0 % |
+| 74 S | 80.7 % |
+| 78 S | 64.3 % |
+| 79.98 S, the last row | 50.4 % |
+
+Coverage is above 99 % only as far as 62.4 S, above 90 % to 72.3 S, and is half gone
+by the time the grid ends.
+
+This makes the extrapolation harder than a clean boundary would. The training samples
+nearest the pole are the sparsest, and the gaps are unlikely to be random: the
+retrieval needs a nighttime cooling signal, so the pixels it loses are plausibly the
+cold and shadowed ones — the terrain that most resembles the target. That is a
+hypothesis, not a measurement; nothing here shows *why* a given pixel is missing, and
+checking it against topography would be worth doing before trusting any model fit
+near the boundary.
+
+Two caveats on the numbers. They come from a quarter-scale wavelet decode, so the
+missing/present boundary is smeared by about 0.03 degrees, which does not matter at
+this scale. And that decode rings near the boundary, throwing a small number of
+pixels outside the label's stated 0 to 2.954 range; the median of 0.003 and 99th
+percentile of 2.86 match the label, so the interpretation of the encoding is right.
 
 **Architecture constraint found at Stage 0:** ISRO data may not be redistributed
 without permission, so the public site carries NASA data and model outputs only, and
