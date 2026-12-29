@@ -172,6 +172,57 @@ abstract (NTRS 20250011660) and the 28 October 2024 news release both show them 
 as a figure.
 
 ### Stage 2 — The hazard model (3–5 weeks)
+
+**First decay curve, 2026-12-30. The premise does not hold at this resolution.**
+
+Built the training set and the holdout the plan asks for: LOLA `ldem_128` terrain
+against Diviner rock abundance, both simple cylindrical at 128 pix/deg so nothing
+needs reprojecting, trained on 60–70 S and tested on two-degree strips marching
+south. Skill is measured against predicting the training mean. Latitude is not a
+feature, because a model handed latitude learns the trend and extrapolates it off a
+cliff.
+
+| Tested band | MAE | vs. predicting the mean | r |
+|---|---|---|---|
+| 60–70 S (in sample) | 0.0009 | **+4.3 %** | +0.230 |
+| 70–72 S | 0.0009 | +0.2 % | +0.220 |
+| 72–74 S | 0.0009 | −2.3 % | +0.184 |
+| 74–76 S | 0.0012 | −3.9 % | +0.154 |
+| 76–78 S | 0.0018 | −2.4 % | +0.181 |
+| 78–80 S | 0.0021 | −4.1 % | +0.073 |
+
+Even where it trained, the model beats a constant by 4 %. Everywhere south of 72 S it
+is *worse* than a constant. The region this project exists for starts at 80 S, beyond
+every row in that table.
+
+**Before calling Stage 2 dead, three things are missing and each could change it.**
+The grid is 32 pix/deg, about 950 m, and rock abundance is a metre-scale property —
+averaging terrain to a kilometre removes exactly the roughness that ought to carry the
+signal. Both source products are native 128 pix/deg (237 m) and the scripts take
+`--ppd 128`. And the feature set is only elevation, slope, roughness and curvature;
+the plan also calls for crater proximity from the Robbins catalogue and illumination
+statistics, neither of which is in yet. Re-run at 128 ppd with the full feature set
+before concluding anything.
+
+**Two traps found on the way, both silent.**
+
+*The grids disagree about longitude.* LOLA runs 0 to 360 with CENTER_LONGITUDE 180;
+Diviner runs −180 to 180 with CENTER_LONGITUDE 0. Both labels say
+SAMPLE_PROJECTION_OFFSET 23039.5, so pairing by index marries every sample to ground
+180 degrees away, and since both halves are ordinary lunar terrain nothing looks
+wrong. Confirmed empirically by scanning the correlation against column shift: it is
+noise, about 0.002, at every shift except exactly half the grid, where it jumps to
+0.10. Pinned by `tests/test_cylindrical_alignment.py`.
+
+*A reduced JPEG 2000 decode rings.* Decoding the rock abundance at quarter scale
+reconstructs from lower subbands, and beside the −32768 missing constant that throws
+pixels far outside the label's 0 to 2.954 range — 3.6 % of them at 60–64 S rising to
+**39.7 %** at 76–80 S, with the mean going negative. The contamination grows exactly
+where coverage thins, which is exactly where the decay curve is read, so the first
+curve built this way showed a convincing poleward decay that was almost entirely
+decode artefact. Decoding at full resolution is lossless and fixes it; the correlation
+also changes sign, from −0.10 to +0.10, the direction physics expects.
+
 The ML core.
 
 - Target: Diviner rock abundance
