@@ -36,22 +36,46 @@ FEATURES = ("elevation", "slope", "roughness", "curvature")
 DEFAULT_DATA = REPO / "data" / "processed" / "stage2_band.npz"
 
 
-def load(path: Path):
+EXTRA_FEATURES = ("horizon_sun", "sun_margin", "sky_horizon")
+
+
+def load(path: Path, extra: Path | None = None):
     d = np.load(path)
     rows = d["rock"].shape[0]
     latitude = np.repeat(d["latitude"][:, None], d["rock"].shape[1], axis=1)
+    names = list(FEATURES)
     columns = [d[name].ravel() for name in FEATURES]
+    if extra is not None:
+        e = np.load(extra)
+        if e["horizon_sun"].shape != d["rock"].shape:
+            raise SystemExit(
+                f"{extra.name} is {e['horizon_sun'].shape} but {path.name} is "
+                f"{d['rock'].shape}; rebuild both at the same --ppd and --stride"
+            )
+        for name in EXTRA_FEATURES:
+            names.append(name)
+            columns.append(e[name].ravel())
     X = np.column_stack(columns)
     y = d["rock"].ravel()
     lat = latitude.ravel()
     keep = np.isfinite(y) & np.isfinite(X).all(axis=1)
     print(f"{rows} rows at {int(d['ppd'])} pix/deg; {keep.sum():,} usable samples of {y.size:,}")
-    return X[keep], y[keep], lat[keep]
+    print(f"features: {', '.join(names)}")
+    return X[keep], y[keep], lat[keep], names
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=DEFAULT_DATA)
+    parser.add_argument("--extra", type=Path, default=None)
+    parser.add_argument(
+        "--without",
+        nargs="*",
+        default=(),
+        help="feature names to drop. sun_margin is peak solar elevation minus the "
+        "horizon, and peak solar elevation is exactly 90 - |lat| + 1.54, so leaving "
+        "it in hands the model the latitude this holdout exists to withhold.",
+    )
     parser.add_argument("--train-north", type=float, default=-60.0)
     parser.add_argument("--train-south", type=float, default=-70.0)
     parser.add_argument("--bands", type=float, default=2.0)
@@ -61,7 +85,16 @@ def main() -> int:
     from sklearn.ensemble import HistGradientBoostingRegressor
     from sklearn.metrics import mean_absolute_error
 
-    X, y, lat = load(args.data)
+    X, y, lat, names = load(args.data, args.extra)
+    if args.without:
+        drop = set(args.without)
+        unknown = drop - set(names)
+        if unknown:
+            raise SystemExit(f"no such feature(s): {', '.join(sorted(unknown))}")
+        keep_cols = [i for i, n in enumerate(names) if n not in drop]
+        X = X[:, keep_cols]
+        names = [names[i] for i in keep_cols]
+        print(f"dropped {', '.join(sorted(drop))}; left with {', '.join(names)}")
 
     train = (lat <= args.train_north) & (lat > args.train_south)
     print(

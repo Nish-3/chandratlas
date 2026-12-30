@@ -240,9 +240,59 @@ companions. Retry the Astropedia host, or go to Robbins (2019, *JGR Planets*) an
 author directly. Note the catalogue is complete only to 1–2 km, so at 474 m postings
 crater proximity will be a coarse feature however it arrives.
 
-Illumination statistics are the other untried feature and need no download — the
-horizon search already exists — but it is written for polar stereographic grids and
-this band is simple cylindrical, so it needs the geometry redone rather than reused.
+#### Illumination features — built, tested, and they make it worse
+
+The last lever on the plan's list, and the only one needing no download. The horizon
+search existed but assumed square pixels, so `src/chandratlas/cylindrical.py` redoes
+the geometry: on a simple cylindrical grid a column is `cos(latitude)` narrower than a
+row, which over 60–80 S runs from 0.50 to 0.17, and marching east with the polar code
+would have overstated ground distance threefold at the southern edge and understated
+every horizon angle with it. Twelve tests in `tests/test_cylindrical_horizon.py` pin
+it against hand arithmetic, including that one mistake stated as a number: 3.29 times.
+
+Three features over the band at 64 ppd with a 20 km search: `horizon_sun`, the highest
+terrain inside the wedge of azimuths the Sun can occupy; `sky_horizon`, the mean
+horizon over the four cardinals; and `sun_margin`, peak solar elevation minus
+`horizon_sun`. The wedge widens from ±3.04° at 61 S to ±8.05° at 79 S, as the formula
+says it should, and **2.37 % of this band never sees the Sun clear its own skyline** —
+worth knowing on its own, against 6.78 % poleward of 80 S.
+
+| features | in-sample skill | in-sample r | 78–80 S skill | 78–80 S r |
+|---|---|---|---|---|
+| terrain only | +5.1 % | +0.242 | **−4.1 %** | +0.071 |
+| + all three illumination | +5.6 % | +0.316 | **−7.8 %** | +0.057 |
+| + the two not tied to latitude | +5.0 % | +0.291 | **−8.7 %** | +0.055 |
+
+They carry real information — in-sample correlation rises from 0.242 to 0.316 — and
+they make extrapolation worse at every band. Two reasons, one a plain mistake:
+
+*`sun_margin` is a latitude proxy.* Peak solar elevation is exactly
+`90 − |lat| + 1.54`, so subtracting a horizon of a few degrees leaves something a
+model can read latitude off almost exactly. Latitude was deliberately excluded from
+the feature set and this smuggled it back in. `--without sun_margin` drops it.
+
+*The other two are contaminated by the projection.* Because columns narrow toward the
+pole, identical terrain subtends larger horizon angles at higher latitude: the mean
+horizon climbs from 4.53° at 61 S to about 5.0° at 77 S. Any feature computed in this
+projection inherits a latitude trend, and a latitude-band holdout is precisely the
+test that punishes one. Computing horizon statistics on an equal-area or
+per-latitude-normalised grid is the fix, and is not done.
+
+#### Where Stage 2 stands
+
+Every feature the plan lists has now been tried or found unobtainable. A model trained
+equatorward of 70 S has no useful skill poleward of it — at best +0.6 % against
+predicting a constant on the nearest strip, negative everywhere else — and adding
+features makes the extrapolation worse rather than better. The ground this project
+exists for begins at 80 S, beyond the last row of every table above, and has no rock
+abundance measurement at all.
+
+That is the decay curve the plan asked for, and it is an answer: Stage 2 as specified
+does not reach the pole. What would change it is not more tuning. It is either a
+target that exists at the pole, or features that are not themselves functions of
+latitude, or an honest reframing of Stage 2 as a statement about how far rock
+abundance can be carried and with what error bar — which is what the numbers above
+already are.
 
 **Two traps found on the way, both silent.**
 
