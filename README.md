@@ -177,6 +177,40 @@ to copy, lease or loan the satellite data without the prior permission of
 ISRO/DOS". No ISRO data is redistributed here, and none ever will be without
 written permission. See [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
 
+## Stage 2: what the hazard model can and cannot do
+
+The plan's Stage 2 trains a rock-abundance model on LOLA terrain and extrapolates it
+toward the pole. The first thing built was not the model but the thing that judges it:
+train on 60–70°S, test on two-degree strips marching south, score against predicting
+the training mean, and report the curve rather than one number.
+
+The curve says the idea does not reach the pole.
+
+| Tested band | vs. predicting a constant |
+|---|---|
+| 60–70°S (in sample) | +5.1 % |
+| 70–72°S | +0.6 % |
+| 72–74°S | −2.4 % |
+| 74–76°S | −4.3 % |
+| 76–78°S | −3.1 % |
+| 78–80°S | −4.1 % |
+
+Two explanations were tested and neither rescued it. Quadrupling the feature
+resolution, from 950 m to 474 m, bought 0.8 points in sample and nothing out of it.
+Adding illumination features — horizon inside the Sun's azimuth wedge, sky openness —
+raised in-sample correlation from 0.24 to 0.32 and made **every** held-out band worse.
+
+The reason is the honest part. Features computed on this grid carry latitude trends:
+one of them, peak solar elevation minus horizon, is `90 − |lat| + 1.54` minus a few
+degrees and so is very nearly latitude itself. A latitude-band holdout is exactly the
+test that punishes that, which is why the holdout was built first.
+
+Underneath all of it: Diviner rock abundance stops at 80°S and this project's ground
+starts at 80°S, so there is no measurement anywhere in the region of interest, and the
+nearest data is half missing — coverage falls from 99 % at 62°S to 50 % in the last
+row. Full detail, including two silent data traps that nearly became results, is in
+[docs/PLAN.md](docs/PLAN.md).
+
 ## Prior work
 
 Lunar landing-site viewers have been built before — several exist on GitHub, some

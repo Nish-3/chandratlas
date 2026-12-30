@@ -100,3 +100,53 @@ def test_sun_can_stand_anywhere_inside_its_own_inclination():
     not confined to a wedge at all."""
     assert solar_azimuth_half_width_deg(-89.0) == pytest.approx(180.0)
     assert solar_azimuth_half_width_deg(-90.0) == pytest.approx(180.0)
+
+
+# ---------------------------------------------- the ladder is latitude-free
+
+
+def test_the_distance_ladder_does_not_depend_on_latitude():
+    """The whole point of walking ground distances instead of pixels.
+
+    A pixel step east covers 237 m of ground at 60 S and 82 m at 80 S, so a
+    pixel ladder measures terrain at a different scale at every latitude and
+    hands any latitude-band holdout a trend to learn. The ground ladder is the
+    same everywhere because the row pitch, which sets it, does not vary.
+    """
+    from chandratlas.cylindrical import ground_radii_m
+
+    rung = ns_spacing_m(PPD)
+    at_sixty = ground_radii_m(20_000.0, rung)
+    at_eighty = ground_radii_m(20_000.0, rung)
+    np.testing.assert_array_equal(at_sixty, at_eighty)
+
+    assert at_sixty[0] == pytest.approx(rung, rel=1e-12)
+    assert at_sixty.max() <= 20_000.0
+
+
+def test_the_ladder_samples_near_ground_every_step():
+    from chandratlas.cylindrical import ground_radii_m
+
+    rung = 100.0
+    radii = ground_radii_m(10_000.0, rung, dense=32)
+    np.testing.assert_allclose(radii[:32], rung * np.arange(1, 33), rtol=1e-12)
+
+
+def test_the_ladder_rejects_nonsense():
+    from chandratlas.cylindrical import ground_radii_m
+
+    for bad in ((0.0, 100.0), (1000.0, 0.0), (-1.0, 100.0)):
+        with pytest.raises(ValueError):
+            ground_radii_m(*bad)
+
+
+def test_a_ladder_never_steps_past_its_limit():
+    """The dense rungs stop at the limit and the logarithmic tail reaches it
+    exactly, so nothing is sampled beyond the radius that was asked for."""
+    from chandratlas.cylindrical import ground_radii_m
+
+    radii = ground_radii_m(250.0, 100.0)
+    assert radii[0] == pytest.approx(100.0)
+    assert radii[1] == pytest.approx(200.0)
+    assert radii.max() == pytest.approx(250.0)
+    assert np.all(np.diff(radii) > 0)

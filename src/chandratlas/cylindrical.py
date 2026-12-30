@@ -20,11 +20,12 @@ from __future__ import annotations
 
 import numpy as np
 
-from .illumination import curvature_drop_m, log_spaced_radii
+from .illumination import curvature_drop_m
 from .terrain import MOON_RADIUS_M
 
 __all__ = [
     "ew_spacing_m",
+    "ground_radii_m",
     "horizon_angle_cylindrical",
     "ns_spacing_m",
     "solar_azimuth_half_width_deg",
@@ -64,6 +65,30 @@ def solar_azimuth_half_width_deg(latitude_deg: np.ndarray | float) -> np.ndarray
     return np.where(ratio >= 1.0, 180.0, np.degrees(np.arcsin(np.minimum(ratio, 1.0))))
 
 
+def ground_radii_m(
+    max_radius_m: float, base_step_m: float, dense: int = 32, steps: int = 32
+) -> np.ndarray:
+    """Distances to sample, in metres: close in every step, then logarithmic.
+
+    The same ladder at every latitude, which is the point. Near ground is
+    sampled exhaustively because it subtends the largest angles, and a gap
+    there understates the horizon — the direction a shadow survey cannot
+    afford to err in.
+    """
+    if max_radius_m <= 0 or base_step_m <= 0:
+        raise ValueError("max_radius_m and base_step_m must both be positive")
+
+    near = base_step_m * np.arange(1, dense + 1, dtype=np.float64)
+    near = near[near <= max_radius_m]
+    if near.size == 0:
+        return np.array([float(max_radius_m)])
+    if near[-1] >= max_radius_m:
+        return near
+
+    far = np.geomspace(near[-1] * 1.05, max_radius_m, num=max(1, steps))
+    return np.unique(np.concatenate([near, far]))
+
+
 def _shift(grid: np.ndarray, d_row: int, d_col: int, fill: float) -> np.ndarray:
     out = np.full_like(grid, fill)
     rows_dst = slice(max(0, d_row), grid.shape[0] + min(0, d_row))
@@ -99,27 +124,30 @@ def horizon_angle_cylindrical(
     theta = np.radians(azimuth_deg)
     north, east = np.cos(theta), np.sin(theta)
 
-    # A step of one "radius" means one row northward or one column eastward,
-    # whichever the azimuth asks for; ground distance is recovered per step.
-    max_radius_px = round(
-        max_radius_m / max(abs(north) * spacing_ns + abs(east) * spacing_ew, 1e-9)
-    )
-    max_radius_px = max(1, min(max_radius_px, max(heights.shape)))
-
     base = heights.astype(np.float32)
     highest = np.zeros_like(base)
 
-    for radius in log_spaced_radii(max_radius_px, steps=steps):
+    # Walk a ladder of ground distances, not of pixels. A pixel step samples
+    # the ground every 237 m going east at 60 S but every 82 m at 80 S, so the
+    # same terrain gets measured at a different scale at every latitude and the
+    # feature carries a latitude trend of its own making. The row pitch is the
+    # one spacing that does not vary, so it sets the rung.
+    for distance in ground_radii_m(max_radius_m, spacing_ns, steps=steps):
         # The shift moves the grid, so it is the negative of the offset being
         # sampled: looking north means reading smaller row indices, which means
         # sliding the grid down.
-        d_row = round(north * radius)
-        d_col = round(-east * radius)
+        d_row = round(north * distance / spacing_ns)
+        d_col = round(-east * distance / spacing_ew)
         if d_row == 0 and d_col == 0:
             continue
+        if abs(d_row) >= heights.shape[0] or abs(d_col) >= heights.shape[1]:
+            continue
 
+        # The ladder only chooses which offsets to look at. Once they are
+        # rounded to whole pixels the angle has to use the distance actually
+        # stepped, not the rung that asked for it.
         distance = float(np.hypot(d_row * spacing_ns, d_col * spacing_ew))
-        if distance > max_radius_m:
+        if distance <= 0.0 or distance > max_radius_m * 1.5:
             continue
 
         ahead = _shift(base, d_row, d_col, fill=-np.inf)
