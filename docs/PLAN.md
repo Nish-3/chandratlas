@@ -257,26 +257,35 @@ horizon over the four cardinals; and `sun_margin`, peak solar elevation minus
 says it should, and **2.37 % of this band never sees the Sun clear its own skyline** —
 worth knowing on its own, against 6.78 % poleward of 80 S.
 
-| features | in-sample skill | in-sample r | 78–80 S skill | 78–80 S r |
-|---|---|---|---|---|
-| terrain only | +5.1 % | +0.242 | **−4.1 %** | +0.071 |
-| + all three illumination | +5.6 % | +0.316 | **−7.8 %** | +0.057 |
-| + the two not tied to latitude | +5.0 % | +0.291 | **−8.7 %** | +0.055 |
+| features | in-sample r | 78–80 S skill |
+|---|---|---|
+| terrain only | +0.242 | **−4.1 %** |
+| + illumination, pixel ladder | +0.316 | **−7.8 %** |
+| + illumination, ground ladder | +0.312 | **−6.2 %** |
+| + illumination minus the latitude proxy, ground ladder | +0.297 | **−8.0 %** |
 
-They carry real information — in-sample correlation rises from 0.242 to 0.316 — and
-they make extrapolation worse at every band. Two reasons, one a plain mistake:
+They carry real information — in-sample correlation rises from 0.242 to about 0.31 —
+and they make extrapolation worse at every band. Two reasons, one a plain mistake:
 
 *`sun_margin` is a latitude proxy.* Peak solar elevation is exactly
 `90 − |lat| + 1.54`, so subtracting a horizon of a few degrees leaves something a
 model can read latitude off almost exactly. Latitude was deliberately excluded from
 the feature set and this smuggled it back in. `--without sun_margin` drops it.
 
-*The other two are contaminated by the projection.* Because columns narrow toward the
-pole, identical terrain subtends larger horizon angles at higher latitude: the mean
-horizon climbs from 4.53° at 61 S to about 5.0° at 77 S. Any feature computed in this
-projection inherits a latitude trend, and a latitude-band holdout is precisely the
-test that punishes one. Computing horizon statistics on an equal-area or
-per-latitude-normalised grid is the fix, and is not done.
+*The other two inherit a latitude trend, and part of it was my own sampling.* The
+search originally stepped whole pixels, and a pixel east is 237 m of ground at 60 S
+but 82 m at 80 S, so the same terrain was being measured at a different scale at every
+latitude. Walking a ladder of ground distances instead — set by the row pitch, the one
+spacing that does not vary — narrowed the trend in mean horizon from 0.48° across the
+band (4.53 → 5.01) to 0.36° (4.44 → 4.80), and recovered about 1.6 points of
+extrapolation skill at 78–80 S, from −7.8 % to −6.2 %.
+
+**It did not change the verdict.** Illumination features still extrapolate worse than
+terrain alone, −6.2 % against −4.1 %. So roughly two fifths of the damage was my
+measurement and three fifths is real: the remaining trend is in the terrain and in the
+physics, not in the ladder. The elevation model itself still resolves finer east-west
+detail near the pole, which an equal-area regridding would fix and which is not done,
+but on this evidence it would move the number rather than the conclusion.
 
 #### Where Stage 2 stands
 
